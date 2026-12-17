@@ -68,6 +68,7 @@ header p{margin:6px 0 0;color:var(--mut);max-width:62ch}
     <button id="play">Mulai</button>
     <button id="rec">● Rekam suara</button>
     <button id="dim">🌙 Layar gelap</button>
+    <button id="bat" hidden>🔋 Izinkan jalan di latar</button>
     <label style="display:flex;align-items:center;gap:8px;min-height:44px;font-weight:600"><input type="checkbox" id="awake" checked style="accent-color:var(--acc);width:20px;height:20px"> Jaga layar tetap menyala</label>
   </div>
   <div id="out"></div>
@@ -205,6 +206,8 @@ h3{font-size:16px;margin:16px 0 0;color:var(--mut);font-weight:600}
 <script>
 {
 const $=i=>document.getElementById(i);
+const CAP=window.Capacitor,NATIVE=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform());
+const GP=NATIVE?(CAP.registerPlugin?CAP.registerPlugin('Gelombang'):CAP.Plugins&&CAP.Plugins.Gelombang):null;
 const SC={penta:[0,200,400,700,900],slendro:[0,240,480,720,960],pelog:[0,120,270,540,670,785,950],minor:[0,200,300,500,700,800,1000]};
 const LBL={slendro:['1','2','3','5','6'],pelog:['1','2','3','4','5','6','7']};
 const NM=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
@@ -394,7 +397,7 @@ function startLive(){
   if(!navigator.mediaDevices?.getUserMedia){msg('Mikrofon tidak bisa diakses di jendela ini. Pakai "Rekaman suara", atau periksa izin mikrofon di pengaturan browser.');return()=>{}}
   navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:false,autoGainControl:false}}).then(s=>{
     if(dead){s.getTracks().forEach(t=>t.stop());return}
-    stream=s;const m=ac.createMediaStreamSource(s);m.connect(an);srcNodes.push(m);msg('Mikrofon aktif. Pakai earphone supaya bunyi aplikasi tidak tertangkap balik.');
+    stream=s;const m=ac.createMediaStreamSource(s);m.connect(an);srcNodes.push(m);if(GP)GP.start({mic:true}).catch(()=>{});msg('Mikrofon aktif. Pakai earphone supaya bunyi aplikasi tidak tertangkap balik.');
   }).catch(()=>msg('Mikrofon tidak bisa diakses di jendela ini (biasanya diblokir di dalam aplikasi Claude). Pakai "Rekaman suara", atau periksa izin mikrofon di pengaturan browser.'));
   return()=>{dead=true;stream&&stream.getTracks().forEach(t=>t.stop())};
 }
@@ -445,13 +448,18 @@ function startOutput(){
   if('mediaSession'in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:'Gelombang',artist:'Suara jadi alam, meditasi, gamelan',artwork:[{src:'icon-512.png',sizes:'512x512',type:'image/png'}]});
     navigator.mediaSession.setActionHandler('pause',()=>{if(running)toggle()});navigator.mediaSession.setActionHandler('play',()=>{if(!running)toggle()});navigator.mediaSession.playbackState='playing'}catch(e){}}
   keepAwake();
+  if(GP)GP.start({mic:src==='live'}).catch(()=>{});
 }
-function stopOutput(){if(outEl)outEl.pause();if('mediaSession'in navigator)try{navigator.mediaSession.playbackState='paused'}catch(e){}
+function stopOutput(){if(outEl)outEl.pause();if(GP)GP.stop().catch(()=>{});if('mediaSession'in navigator)try{navigator.mediaSession.playbackState='paused'}catch(e){}
   if(wake){wake.release().catch(()=>{});wake=null}}
 async function keepAwake(){if(!on('awake')||!navigator.wakeLock||wake)return;try{wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>wake=null)}catch(e){}}
 $('awake').addEventListener('change',()=>{if(on('awake')&&running)keepAwake();else if(wake){wake.release().catch(()=>{});wake=null}});
 document.addEventListener('visibilitychange',()=>{if(!running||!ac)return;if(ac.state!=='running')ac.resume();if(document.visibilityState==='visible'){keepAwake();if(outEl&&outEl.paused)outEl.play().catch(()=>{})}});
 $('dim').onclick=()=>{if(!running)toggle();$('night').hidden=false;document.documentElement.requestFullscreen?.().catch(()=>{})};
+if(NATIVE){$('awake').checked=false;
+  const chk=()=>GP&&GP.batteryStatus().then(r=>{$('bat').hidden=!!r.unrestricted}).catch(()=>{});chk();
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});
+  $('bat').onclick=()=>GP.requestBattery().catch(()=>{})}
 $('night').onclick=()=>{$('night').hidden=true;if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})};
 document.querySelectorAll('input[name=src]').forEach(r=>r.onchange=()=>{src=r.value;$('filebox').hidden=src!=='file';if(running){stopSrc&&stopSrc();stopSrc=(src==='live'?startLive:src==='file'?startFile:startDemo)()}else msg('')});
 $('file').onchange=e=>loadAudio(e.target.files[0]);$('cap').onchange=e=>loadAudio(e.target.files[0]);
@@ -521,6 +529,6 @@ requestAnimationFrame(draw);
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
-<script>if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
+<script>if(!window.Capacitor&&"serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
 </body>
 </html>

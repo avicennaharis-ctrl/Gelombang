@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Gelombang</string>
+    <string name="title_activity_main">Gelombang</string>
+    <string name="package_name">com.avicenna.gelombang</string>
+    <string name="custom_url_scheme">com.avicenna.gelombang</string>
+</resources>

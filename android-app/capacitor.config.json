@@ -1,0 +1,6 @@
+{
+  "appId": "com.avicenna.gelombang",
+  "appName": "Gelombang",
+  "webDir": "www",
+  "android": { "backgroundColor": "#0c0b0a" }
+}
