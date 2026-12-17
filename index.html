@@ -49,6 +49,11 @@ header p{margin:6px 0 0;color:var(--mut);max-width:62ch}
 #msg{position:absolute;left:16px;right:16px;bottom:12px;font-size:14px;color:#d8d0c4;pointer-events:none}
 .go{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0}
 #play{font-size:18px;min-width:140px;background:var(--acc);border-color:var(--acc);color:#fff}
+#night{position:fixed;inset:0;z-index:50;background:#000;color:#5a524a;display:grid;place-items:center;text-align:center;cursor:pointer}
+#night[hidden]{display:none}
+#night b{display:block;font-size:56px;color:#5e1a14;font-weight:800}
+#night p{margin:6px 0 18px;font-size:20px;color:#6b635a}
+#night small{font-size:13px}
 #play.stop{background:var(--card);color:var(--ink);border-color:var(--line)}
 </style>
 <section class="wrap">
@@ -62,8 +67,11 @@ header p{margin:6px 0 0;color:var(--mut);max-width:62ch}
   <div class="go">
     <button id="play">Mulai</button>
     <button id="rec">● Rekam suara</button>
+    <button id="dim">🌙 Layar gelap</button>
+    <label style="display:flex;align-items:center;gap:8px;min-height:44px;font-weight:600"><input type="checkbox" id="awake" checked style="accent-color:var(--acc);width:20px;height:20px"> Jaga layar tetap menyala</label>
   </div>
   <div id="out"></div>
+  <div id="night" hidden><div><b id="nnote">·</b><p id="ncue"></p><small>Gelombang tetap berjalan. Ketuk di mana saja untuk kembali.</small></div></div>
 </section>
 
 <style>
@@ -202,7 +210,7 @@ const LBL={slendro:['1','2','3','5','6'],pelog:['1','2','3','4','5','6','7']};
 const NM=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
 const R=(a,b)=>a+Math.random()*(b-a);
 
-let ac=null,master,dry,wet,recDest,noise,bus={},nat={},droneO=[],droneF,droneG,breath,timers=[];
+let compN,outEl=null,wake=null,ac=null,master,dry,wet,recDest,noise,bus={},nat={},droneO=[],droneF,droneG,breath,timers=[];
 let running=false,src='live',stopSrc=null,rec=null,chunks=[];
 let pts=[];
 let en=0,lastNote=0,lastBowl=0,pos=.5,count=0;
@@ -216,8 +224,9 @@ function gain(v){const g=ac.createGain();g.gain.value=v;return g}
 function initAudio(){
   ac=new (window.AudioContext||window.webkitAudioContext)();
   const comp=ac.createDynamicsCompressor();comp.threshold.value=-16;comp.ratio.value=3.5;
-  master=gain(.85);master.connect(comp);comp.connect(ac.destination);
+  master=gain(.85);master.connect(comp);compN=comp;
   recDest=ac.createMediaStreamDestination();comp.connect(recDest);
+  setupClock();
   dry=gain(1);dry.connect(master);
   wet=gain(.5);const conv=ac.createConvolver();conv.buffer=ir(5.5);wet.connect(conv);conv.connect(master);
   const dl=ac.createDelay(2);dl.delayTime.value=.55;const fb=gain(.3),dlo=gain(.18);wet.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(dlo);dlo.connect(master);
@@ -285,11 +294,31 @@ function startNature(){
   const tick=()=>{if(!ac)return;const now=ac.currentTime;
     nat.waterF.frequency.setTargetAtTime(R(900,2400)+en*1400,now,.02);nat.waterG.gain.setTargetAtTime(R(.03,.09)*(.6+en),now,.02);
     nat.rainG.gain.setTargetAtTime(R(.03,.07),now,.05)};
-  timers.push(setInterval(tick,55));
-  const cr=()=>{cricket();timers.push(setTimeout(cr,1500-pos*900+R(0,400)))};cr();
-  const bd=()=>{if(Math.random()<.35+en*.5)bird();timers.push(setTimeout(bd,R(2500,7000)*(1.2-en*.6)))};timers.push(setTimeout(bd,1500));
+  waterTick=tick;
+  const cr=()=>{cricket();later((1500-pos*900+R(0,400))/1000,cr)};cr();
+  const bd=()=>{if(Math.random()<.35+en*.5)bird();later(R(2.5,7)*(1.2-en*.6),bd)};later(1.5,bd);
 }
-function stopNature(){timers.forEach(t=>{clearInterval(t);clearTimeout(t)});timers=[]}
+function stopNature(){sched=[];waterTick=null}
+
+/* jam internal: berdetak dari utas audio, tetap jalan saat layar mati */
+let sched=[],waterTick=null,tickNode=null,fallbackT=null,lastWater=0;
+function later(sec,fn){sched.push({at:ac.currentTime+sec,fn})}
+function clockTick(){
+  if(!running||!ac)return;
+  const now=ac.currentTime;
+  if(waterTick&&now-lastWater>.055){lastWater=now;waterTick()}
+  const due=sched.filter(x=>x.at<=now);if(due.length){sched=sched.filter(x=>x.at>now);due.forEach(x=>x.fn())}
+  analyze();
+}
+async function setupClock(){
+  try{
+    const code="class T extends AudioWorkletProcessor{constructor(){super();this.n=0}process(){this.n+=128;if(this.n>=sampleRate/30){this.n=0;this.port.postMessage(0)}return true}}registerProcessor('tik',T)";
+    await ac.audioWorklet.addModule(URL.createObjectURL(new Blob([code],{type:'application/javascript'})));
+    tickNode=new AudioWorkletNode(ac,'tik');const z=gain(0);tickNode.connect(z);z.connect(recDest);
+    tickNode.port.onmessage=clockTick;
+    if(fallbackT){clearInterval(fallbackT);fallbackT=null}
+  }catch(e){tickNode=null}
+}
 
 function noteFor(p){
   const sc=SC[$('scale').value],oc=+$('oct').value,n=sc.length*oc;
@@ -382,8 +411,8 @@ function startDemo(){
   const o=ac.createOscillator(),lp=filt('lowpass',1400,1),g=gain(0);o.type='sawtooth';chain(o,lp,g,an);o.start();
   const hum=[0,240,480,720,960,1200];let alive=true;
   const step=()=>{if(!alive)return;const t=ac.currentTime;
-    if(Math.random()<.2){g.gain.setTargetAtTime(0,t,.08);setTimeout(step,R(500,1400));return}
-    o.frequency.setTargetAtTime(150*Math.pow(2,hum[Math.floor(R(0,hum.length))]/1200),t,.06);g.gain.setTargetAtTime(R(.15,.5),t,.05);setTimeout(step,R(350,1100))};
+    if(Math.random()<.2){g.gain.setTargetAtTime(0,t,.08);later(R(.5,1.4),step);return}
+    o.frequency.setTargetAtTime(150*Math.pow(2,hum[Math.floor(R(0,hum.length))]/1200),t,.06);g.gain.setTargetAtTime(R(.15,.5),t,.05);later(R(.35,1.1),step)};
   step();
   return()=>{alive=false;g.gain.setTargetAtTime(0,ac.currentTime,.05);setTimeout(()=>o.stop(),300)};
 }
@@ -396,17 +425,34 @@ async function loadAudio(f){
 }
 
 let anT=null;
-function begin(){pts=[];count=0;lastIdx=-1;floorDb=-60;stopSrc=(src==='live'?startLive:src==='file'?startFile:startDemo)();startNature();anT=setInterval(analyze,33)}
+function begin(){pts=[];count=0;lastIdx=-1;floorDb=-60;stopSrc=(src==='live'?startLive:src==='file'?startFile:startDemo)();startNature();if(!tickNode&&!fallbackT)fallbackT=setInterval(clockTick,33)}
 function toggle(){
   if(!ac)initAudio();
   if(ac.state==='suspended')ac.resume();
   running=!running;
+  if(running)startOutput();else stopOutput();
   $('play').textContent=running?'Berhenti':'Mulai';$('play').classList.toggle('stop',running);
   if(running){begin();setTimeout(()=>{if(running&&on('gong'))gongAgeng()},300)}
-  else{stopSrc&&stopSrc();stopSrc=null;stopNature();clearInterval(anT);$('val').textContent='—';if(rec&&rec.state==='recording')rec.stop()}
+  else{stopSrc&&stopSrc();stopSrc=null;stopNature();clearInterval(fallbackT);fallbackT=null;$('val').textContent='—';if(rec&&rec.state==='recording')rec.stop()}
   applyAll();
 }
 $('play').onclick=toggle;
+function startOutput(){
+  if(!outEl){outEl=new Audio();outEl.srcObject=recDest.stream;outEl.setAttribute('playsinline','')}
+  const direct=()=>{try{compN.connect(ac.destination)}catch(e){}};
+  outEl.play().then(()=>{try{compN.disconnect(ac.destination)}catch(e){}}).catch(direct);
+  direct();setTimeout(()=>{if(outEl&&!outEl.paused)try{compN.disconnect(ac.destination)}catch(e){}},400);
+  if('mediaSession'in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:'Gelombang',artist:'Suara jadi alam, meditasi, gamelan',artwork:[{src:'icon-512.png',sizes:'512x512',type:'image/png'}]});
+    navigator.mediaSession.setActionHandler('pause',()=>{if(running)toggle()});navigator.mediaSession.setActionHandler('play',()=>{if(!running)toggle()});navigator.mediaSession.playbackState='playing'}catch(e){}}
+  keepAwake();
+}
+function stopOutput(){if(outEl)outEl.pause();if('mediaSession'in navigator)try{navigator.mediaSession.playbackState='paused'}catch(e){}
+  if(wake){wake.release().catch(()=>{});wake=null}}
+async function keepAwake(){if(!on('awake')||!navigator.wakeLock||wake)return;try{wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>wake=null)}catch(e){}}
+$('awake').addEventListener('change',()=>{if(on('awake')&&running)keepAwake();else if(wake){wake.release().catch(()=>{});wake=null}});
+document.addEventListener('visibilitychange',()=>{if(!running||!ac)return;if(ac.state!=='running')ac.resume();if(document.visibilityState==='visible'){keepAwake();if(outEl&&outEl.paused)outEl.play().catch(()=>{})}});
+$('dim').onclick=()=>{if(!running)toggle();$('night').hidden=false;document.documentElement.requestFullscreen?.().catch(()=>{})};
+$('night').onclick=()=>{$('night').hidden=true;if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})};
 document.querySelectorAll('input[name=src]').forEach(r=>r.onchange=()=>{src=r.value;$('filebox').hidden=src!=='file';if(running){stopSrc&&stopSrc();stopSrc=(src==='live'?startLive:src==='file'?startFile:startDemo)()}else msg('')});
 $('file').onchange=e=>loadAudio(e.target.files[0]);$('cap').onchange=e=>loadAudio(e.target.files[0]);
 
@@ -456,6 +502,7 @@ function draw(){
     cx.fillStyle='rgba(224,57,43,'+(.06+.06*(br+1))+')';cx.beginPath();cx.arc(w/2,h*.5,Math.min(w,h)*(.18+.1*br),0,7);cx.fill();
     const t=Math.cos(2*Math.PI*.1*(ac.currentTime-nat.breathT0))>0?'tarik napas…':'hembuskan…';if(cue.textContent!==t)cue.textContent=t;cue.style.opacity=1}
   else cue.style.opacity=0;
+  if(!$('night').hidden){$('nnote').textContent=$('nn').textContent;$('ncue').textContent=cue.style.opacity==1?cue.textContent:''}
   cx.strokeStyle='rgba(241,236,228,.07)';cx.lineWidth=1;
   for(let y=h*.25;y<h;y+=h*.25){cx.beginPath();cx.moveTo(0,y);cx.lineTo(w,y);cx.stroke()}
   if(pts.length>1){
