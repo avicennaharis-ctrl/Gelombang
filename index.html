@@ -189,11 +189,12 @@ h3{font-size:16px;margin:16px 0 0;color:var(--mut);font-weight:600}
     <label>Tangga nada<select id="scale">
       <option value="slendro" selected>Slendro</option>
       <option value="pelog">Pelog</option>
+      <option value="batak">Batak – hasapi (diukur dari rekaman)</option>
       <option value="penta">Pentatonik mayor</option>
       <option value="minor">Minor alami</option>
     </select></label>
     <label>Nada dasar<select id="root">
-      <option value="196">G</option><option value="220" selected>A</option><option value="246.94">B</option><option value="261.63">C</option><option value="293.66">D</option><option value="329.63">E</option>
+      <option value="174.61">F</option><option value="196">G</option><option value="220" selected>A</option><option value="246.94">B</option><option value="261.63">C</option><option value="293.66">D</option><option value="329.63">E</option>
     </select></label>
     <label>Kepekaan mikrofon <i id="sensv">55</i><input type="range" id="sens" min="1" max="100" value="55"></label>
     <label>Jarak antar nada <i id="gapv">380 ms</i><input type="range" id="gap" min="80" max="2000" step="20" value="380"></label>
@@ -243,8 +244,8 @@ h3{font-size:16px;margin:16px 0 0;color:var(--mut);font-weight:600}
 const $=i=>document.getElementById(i);
 const CAP=window.Capacitor,NATIVE=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform());
 const GP=NATIVE?(CAP.registerPlugin?CAP.registerPlugin('Gelombang'):CAP.Plugins&&CAP.Plugins.Gelombang):null;
-const SC={penta:[0,200,400,700,900],slendro:[0,240,480,720,960],pelog:[0,120,270,540,670,785,950],minor:[0,200,300,500,700,800,1000]};
-const LBL={slendro:['1','2','3','5','6'],pelog:['1','2','3','4','5','6','7']};
+const SC={batak:[0,202,383,472,702],penta:[0,200,400,700,900],slendro:[0,240,480,720,960],pelog:[0,120,270,540,670,785,950],minor:[0,200,300,500,700,800,1000]};
+const LBL={batak:['do','re','mi','fa','sol'],slendro:['1','2','3','5','6'],pelog:['1','2','3','4','5','6','7']};
 const NM=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
 const R=(a,b)=>a+Math.random()*(b-a);
 
@@ -400,10 +401,11 @@ function act(k){lamp[k]=performance.now()}
 function eon(k){return on('i-'+k)}
 /* --- suara pemain --- */
 function pluck(f,v,t,p,o){const g=gain(1),pk=ac.createBiquadFilter();pk.type='peaking';pk.frequency.value=o.nasal;pk.gain.value=o.boost;pk.Q.value=1.6;g.connect(pk);pan(pk,p).connect(bus.ens);
-  for(let h=1;h<=o.n;h++){const os=ac.createOscillator(),e=ac.createGain(),fr=f*h*(1+.0006*h*h);os.frequency.setValueAtTime(fr*1.012,t);os.frequency.exponentialRampToValueAtTime(fr,t+.03);
-    const a=o.amp*v/Math.pow(h,o.tilt),d=o.dec/(1+(h-1)*.4);e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(a,t+.002);e.gain.exponentialRampToValueAtTime(.0001,t+d);os.connect(e);e.connect(g);os.start(t);os.stop(t+d+.05)}
+  for(let h=1;h<=o.n;h++){const os=ac.createOscillator(),e=ac.createGain(),fr=f*h*(1+.0006*h*h);os.frequency.setValueAtTime(o.from?o.from*h:fr*1.012,t);os.frequency.exponentialRampToValueAtTime(fr,t+(o.from?.06:.03));
+    const a=o.harm?o.amp*v*Math.pow(10,o.harm[h-1]/20):o.amp*v/Math.pow(h,o.tilt),d=o.dec/(1+(h-1)*.4);e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(a,t+.002);e.gain.exponentialRampToValueAtTime(.0001,t+d);os.connect(e);e.connect(g);os.start(t);os.stop(t+d+.05)}
   if(o.course){const os=ac.createOscillator(),e=ac.createGain();os.frequency.value=f*1.002;e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(o.amp*v*.6,t+.002);e.gain.exponentialRampToValueAtTime(.0001,t+o.dec);os.connect(e);e.connect(g);os.start(t);os.stop(t+o.dec+.05)}}
-const hasapi=(f,v,t,p,d)=>{pluck(f,v,t,p,{n:10,amp:.08*(d?.8:1),tilt:.65,dec:d?.45:.8,nasal:1800,boost:10});noiseHit(t,.035*v,'highpass',4200,.7,.012);act('hasapi')};
+const HASAPI_H=[0,-8.6,-22.4,-17.5,-32.6,-23.7,-33.3,-29.9,-40.3,-37.8];let hasLast=0;
+const hasapi=(f,v,t,p,d)=>{const from=!d&&hasLast&&Math.random()<.3?hasLast:0;if(!d)hasLast=f;pluck(f,v,t,p,{n:10,harm:HASAPI_H,amp:.1*(d?.8:1),dec:d?.4:.55,nasal:2100,boost:6,from});noiseHit(t,.035*v,'highpass',4200,.7,.012);act('hasapi')};
 const siter=(f,v,t,p)=>{pluck(f,v,t,p,{n:6,amp:.06,tilt:1,dec:2.4,nasal:3200,boost:5,course:1});act('siter')};
 function noiseHit(t,v,type,fq,q,dec,dest){const s=ac.createBufferSource();s.buffer=noise;const b=filt(type,fq,q),e=gain(0);e.gain.setValueAtTime(v,t);e.gain.exponentialRampToValueAtTime(.0001,t+dec);chain(s,b,e,dest||bus.ens);s.start(t,R(0,2));s.stop(t+dec+.02)}
 function membrane(t,f0,f1,dec,v,p){const o=ac.createOscillator(),e=gain(0),out=gain(1);pan(out,p||0).connect(bus.ens);o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+Math.min(.25,dec*.5));e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(v,t+.003);e.gain.exponentialRampToValueAtTime(.0001,t+dec);o.connect(e);e.connect(out);o.start(t);o.stop(t+dec+.05)}
@@ -447,8 +449,9 @@ function playStep(s,t){
   if(eon('ganrang')&&P(6)){const n=drive[6]>.6&&!acc?3:1,d=stepDur()/n;for(let i=0;i<n;i++)ganrang(t+i*d,(acc?1:.6)*(i?.7:1))}
   if(eon('tagading')&&s%2===0&&P(2)){const pat=[0,2,1,3,4,2];tagading(scf(pat[((s>>1)+bar)%6]-L)*1,.6+drive[2]*.4,t,R(-.5,.5))}
   if(eon('hasapi')){const pat=[0,2,1,3,0,2,4,2];
-    if(s%2===0&&P(3)){const f=scf(curIdx%L+pat[(s>>1)%8]);hasapi(f,.6+drive[3]*.4,t,-.35);if(drive[3]>.45)hasapi(f,.45,t+stepDur()/2,-.35)}
-    if(s%4===2&&Math.random()<Math.min(.9,(drive[3]+drive[2])*dens*.8))hasapi(scf((bar%2?3:0)-L),.55,t,.3,1)}
+    const hp=Math.min(.95,(drive[3]+drive[4]*.5)*dens*(acc?1.2:.9));
+    if(s%2===0&&Math.random()<hp){const mp=[3,2,3,2,1,2,3,2],f=scf(curIdx%L+L+mp[((s>>1)+bar*3)%8]);hasapi(f,.6+drive[3]*.4,t,-.35);if(drive[3]>.5&&!acc)hasapi(f,.45,t+stepDur(),-.35)}
+    if(s%4===2&&Math.random()<Math.min(.9,(drive[3]+drive[2])*dens*.8))hasapi(scf([3,4][((s>>2)+bar)%2]%L),.55,t,.3,1)}
   if(eon('siter')&&(acc||s%4===2)&&P(4)){const f=scf(curIdx%L+L+(s%3)),d=stepDur()/3;for(let i=0;i<3;i++)siter(i===1?f*2:f,.7-i*.15,t+i*d,.35)}
   if(eon('bali')){if(drive[5]>.2&&Math.random()<Math.min(.9,drive[5]*dens*.9)){const b=curIdx%L+L,cell=s%2===0?[0,1,0,2]:[2,3,2,1];gangsa(scf(b+cell[(s>>1)%4]),.55+drive[5]*.45,t,s%2?.4:-.4)}
     if(!acc&&s%2===1&&P(7))ceng(t,.5+drive[7]*.5)}
@@ -464,7 +467,7 @@ function ensAnalyze(t,loud){
   const fl=Math.exp(lnS/cnt)/(lin/cnt);flatS+=(fl-flatS)*.05;
   if(loud&&sumF>16&&t-lastOn>.09){onsets.push(t);lastOn=t;lastAct=t;onsets=onsets.filter(x=>t-x<8)}
   if(loud)lastAct=Math.max(lastAct,drive.some(d=>d>.25)?t:lastAct);
-  if(on('tempoAuto')){const rec=onsets.filter(x=>t-x<6);if(rec.length>=4){const ioi=[];for(let i=1;i<rec.length;i++)ioi.push(rec[i]-rec[i-1]);ioi.sort((a,b)=>a-b);let b=60/ioi[ioi.length>>1];while(b<60)b*=2;while(b>150)b/=2;bpm+=(b-bpm)*.03}
+  if(on('tempoAuto')){const rec=onsets.filter(x=>t-x<6);if(rec.length>=4){const ioi=[];for(let i=1;i<rec.length;i++)ioi.push(rec[i]-rec[i-1]);ioi.sort((a,b)=>a-b);const base=+$('tempo').value,lo=base/1.45,hi=base*1.4;let b=60/ioi[ioi.length>>1];while(b<lo)b*=2;while(b>hi)b/=2;bpm+=(b-bpm)*.03}
     else bpm+=(+$('tempo').value-bpm)*.01}
   else bpm=+$('tempo').value;
 }
@@ -603,7 +606,7 @@ const ALLI={'i-hasapi':1,'i-suling':1,'i-tagading':1,'i-kSunda':1,'i-ganrang':1,
 const OFFI=Object.fromEntries(Object.keys(ALLI).map(k=>[k,0]));
 const PRE={
   nusantara:{...ALLI,'m-alam':45,'m-med':40,'m-gam':70,'m-ens':85,'n-angin':1,'n-air':1,'n-jangkrik':1,'n-burung':1,'n-hujan':0,drone:1,napas:0,mangkuk:1,gong:1,inst:'saron',scale:'pelog',gap:300,rev:45,sens:60,dens:60,sukat:'auto',tempoAuto:1},
-  batak:{...OFFI,'i-hasapi':1,'i-suling':1,'i-tagading':1,'m-alam':40,'m-med':25,'m-gam':45,'m-ens':95,'n-angin':1,'n-air':1,'n-jangkrik':0,'n-burung':1,'n-hujan':0,drone:1,napas:0,mangkuk:0,gong:1,inst:'saron',scale:'penta',gap:300,rev:40,sens:60,dens:70,sukat:'auto',tempoAuto:1},
+  batak:{...OFFI,'i-hasapi':1,'i-suling':1,'i-tagading':1,'m-alam':30,'m-med':15,'m-gam':35,'m-ens':100,'n-angin':1,'n-air':1,'n-jangkrik':0,'n-burung':1,'n-hujan':0,drone:0,napas:0,mangkuk:0,gong:1,inst:'saron',scale:'batak',root:'174.61',tempo:160,gap:200,rev:30,sens:62,dens:85,sukat:'auto',tempoAuto:1},
   sundamks:{...OFFI,'i-kSunda':1,'i-ganrang':1,'i-siter':1,'i-suling':1,'i-jawa':1,'m-alam':30,'m-med':25,'m-gam':60,'m-ens':95,'n-angin':1,'n-air':0,'n-jangkrik':1,'n-burung':0,'n-hujan':0,drone:1,napas:0,mangkuk:0,gong:1,inst:'bonang',scale:'slendro',gap:260,rev:40,sens:62,dens:75,sukat:'auto',tempoAuto:1},
   bali:{...OFFI,'i-bali':1,'i-kSunda':1,'i-jawa':1,'m-alam':30,'m-med':20,'m-gam':70,'m-ens':95,'n-angin':0,'n-air':1,'n-jangkrik':1,'n-burung':0,'n-hujan':0,drone:1,napas:0,mangkuk:0,gong:1,inst:'gender',scale:'pelog',gap:240,rev:35,sens:65,dens:85,sukat:'auto',tempoAuto:1},
   campur:{...ALLI,'i-ganrang':0,'i-bali':0,'m-ens':40,dens:35,sukat:'4/4',tempoAuto:0,'m-alam':60,'m-med':60,'m-gam':80,'n-angin':1,'n-air':1,'n-jangkrik':1,'n-burung':1,'n-hujan':0,drone:1,napas:1,mangkuk:1,gong:1,inst:'saron',scale:'slendro',gap:380,rev:55,sens:55},
