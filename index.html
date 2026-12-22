@@ -403,7 +403,7 @@ function pluck(f,v,t,p,o){const g=gain(1),pk=ac.createBiquadFilter();pk.type='pe
   for(let h=1;h<=o.n;h++){const os=ac.createOscillator(),e=ac.createGain(),fr=f*h*(1+.0006*h*h);os.frequency.setValueAtTime(fr*1.012,t);os.frequency.exponentialRampToValueAtTime(fr,t+.03);
     const a=o.amp*v/Math.pow(h,o.tilt),d=o.dec/(1+(h-1)*.4);e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(a,t+.002);e.gain.exponentialRampToValueAtTime(.0001,t+d);os.connect(e);e.connect(g);os.start(t);os.stop(t+d+.05)}
   if(o.course){const os=ac.createOscillator(),e=ac.createGain();os.frequency.value=f*1.002;e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(o.amp*v*.6,t+.002);e.gain.exponentialRampToValueAtTime(.0001,t+o.dec);os.connect(e);e.connect(g);os.start(t);os.stop(t+o.dec+.05)}}
-const hasapi=(f,v,t,p)=>{pluck(f,v,t,p,{n:7,amp:.09,tilt:.8,dec:1.1,nasal:1500,boost:9});act('hasapi')};
+const hasapi=(f,v,t,p,d)=>{pluck(f,v,t,p,{n:10,amp:.08*(d?.8:1),tilt:.65,dec:d?.45:.8,nasal:1800,boost:10});noiseHit(t,.035*v,'highpass',4200,.7,.012);act('hasapi')};
 const siter=(f,v,t,p)=>{pluck(f,v,t,p,{n:6,amp:.06,tilt:1,dec:2.4,nasal:3200,boost:5,course:1});act('siter')};
 function noiseHit(t,v,type,fq,q,dec,dest){const s=ac.createBufferSource();s.buffer=noise;const b=filt(type,fq,q),e=gain(0);e.gain.setValueAtTime(v,t);e.gain.exponentialRampToValueAtTime(.0001,t+dec);chain(s,b,e,dest||bus.ens);s.start(t,R(0,2));s.stop(t+dec+.02)}
 function membrane(t,f0,f1,dec,v,p){const o=ac.createOscillator(),e=gain(0),out=gain(1);pan(out,p||0).connect(bus.ens);o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+Math.min(.25,dec*.5));e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(v,t+.003);e.gain.exponentialRampToValueAtTime(.0001,t+dec);o.connect(e);e.connect(out);o.start(t);o.stop(t+dec+.05)}
@@ -415,9 +415,11 @@ const ganrang=(t,v)=>{noiseHit(t,.32*v,'bandpass',3100,1.4,.045);noiseHit(t,.12*
 const gangsa=(f,v,t,p)=>{metal(f,v,[[1,.13,1.1],[2.74,.04,.35],[5.2,.015,.12]],7,bus.ens,p,t);act('bali')};
 const ceng=(t,v)=>{for(let i=0;i<3;i++)noiseHit(t+i*.004,.09*v,'bandpass',R(5200,8200),.9,.11);act('bali')};
 function sulingInit(){const o=ac.createOscillator(),o2=ac.createOscillator(),vib=ac.createOscillator(),vg=gain(9),g=gain(0),lp=filt('lowpass',3200,.7),br=ac.createBufferSource();
-  o.type='triangle';o2.type='sine';o.frequency.value=o2.frequency.value=440;vib.frequency.value=5.3;vib.connect(vg);vg.connect(o.detune);vg.connect(o2.detune);
-  const g2=gain(.5);o2.connect(g2);g2.connect(lp);o.connect(lp);lp.connect(g);br.buffer=noise;br.loop=true;const bf=filt('bandpass',1400,2.5),bg=gain(.35);chain(br,bf,bg,g);g.connect(bus.ens);
-  [o,o2,vib,br].forEach(x=>x.start());sul={o,o2,g,bf}}
+  o.type='triangle';o2.type='sine';o.frequency.value=o2.frequency.value=440;vib.frequency.value=5.6;vib.connect(vg);vg.connect(o.detune);vg.connect(o2.detune);
+  const g2=gain(.5);o2.connect(g2);g2.connect(lp);o.connect(lp);lp.connect(g);
+  const ws=ac.createWaveShaper(),cv=new Float32Array(512);for(let i=0;i<512;i++){const x=i/255.5-1;cv[i]=Math.tanh(3.2*x)}ws.curve=cv;
+  const bz=filt('bandpass',2600,1.3),bzG=gain(.32);chain(lp,ws,bz,bzG,g);br.buffer=noise;br.loop=true;const bf=filt('bandpass',1400,2.5),bg=gain(.35);chain(br,bf,bg,g);g.connect(bus.ens);
+  [o,o2,vib,br].forEach(x=>x.start());sul={o,o2,g,bf,vg,idx:-1,since:0,tril:0}}
 /* --- penjadwal ketukan --- */
 function stepDur(){return 60/bpm/4}
 function rhythm(){
@@ -444,7 +446,9 @@ function playStep(s,t){
   if(eon('kSunda')){if(acc&&P(0))kSunda.dong(t,.6+drive[0]*.4);else if(s%4===2&&P(1))kSunda.tung(t,.5+drive[1]*.5);else if(s%2===1&&P(6))kSunda.peung(t,.4+drive[6]*.6)}
   if(eon('ganrang')&&P(6)){const n=drive[6]>.6&&!acc?3:1,d=stepDur()/n;for(let i=0;i<n;i++)ganrang(t+i*d,(acc?1:.6)*(i?.7:1))}
   if(eon('tagading')&&s%2===0&&P(2)){const pat=[0,2,1,3,4,2];tagading(scf(pat[((s>>1)+bar)%6]-L)*1,.6+drive[2]*.4,t,R(-.5,.5))}
-  if(eon('hasapi')&&s%2===0&&P(3)){const pat=[0,2,1,3,0,2,4,2];hasapi(scf(curIdx%L+pat[(s>>1)%8]),.6+drive[3]*.4,t,-.35)}
+  if(eon('hasapi')){const pat=[0,2,1,3,0,2,4,2];
+    if(s%2===0&&P(3)){const f=scf(curIdx%L+pat[(s>>1)%8]);hasapi(f,.6+drive[3]*.4,t,-.35);if(drive[3]>.45)hasapi(f,.45,t+stepDur()/2,-.35)}
+    if(s%4===2&&Math.random()<Math.min(.9,(drive[3]+drive[2])*dens*.8))hasapi(scf((bar%2?3:0)-L),.55,t,.3,1)}
   if(eon('siter')&&(acc||s%4===2)&&P(4)){const f=scf(curIdx%L+L+(s%3)),d=stepDur()/3;for(let i=0;i<3;i++)siter(i===1?f*2:f,.7-i*.15,t+i*d,.35)}
   if(eon('bali')){if(drive[5]>.2&&Math.random()<Math.min(.9,drive[5]*dens*.9)){const b=curIdx%L+L,cell=s%2===0?[0,1,0,2]:[2,3,2,1];gangsa(scf(b+cell[(s>>1)%4]),.55+drive[5]*.45,t,s%2?.4:-.4)}
     if(!acc&&s%2===1&&P(7))ceng(t,.5+drive[7]*.5)}
@@ -466,7 +470,12 @@ function ensAnalyze(t,loud){
 }
 function sulingTick(hz,voiced,db,thr){
   if(!sul)return;const t=ac.currentTime,go=voiced&&eon('suling')&&running;
-  if(go){const n=noteFromHz(hz),f=n.f*2;sul.o.frequency.setTargetAtTime(f,t,.06);sul.o2.frequency.setTargetAtTime(f*2,t,.06);sul.bf.frequency.setTargetAtTime(f*1.5,t,.06);sul.g.gain.setTargetAtTime(Math.min(.16,.05+(db-thr)/200),t,.08);act('suling')}
+  if(go){const n=noteFromHz(hz),f=n.f*2,set=(x,at,tc)=>{sul.o.frequency.setTargetAtTime(x,at,tc);sul.o2.frequency.setTargetAtTime(x*2,at,tc);sul.bf.frequency.setTargetAtTime(x*1.5,at,tc)};
+    if(n.idx!==sul.idx){const up=scf(n.idx+1)*2;sul.o.frequency.cancelScheduledValues(t);sul.o2.frequency.cancelScheduledValues(t);
+      if(Math.random()<.6){set(up,t,.008);set(f,t+.05,.02)}else set(f,t,.03);
+      noiseHit(t,.05,'bandpass',f*3,2,.05);sul.vg.gain.setValueAtTime(0,t);sul.vg.gain.linearRampToValueAtTime(10,t+.5);sul.idx=n.idx;sul.since=t}
+    else if(t-sul.since>.9&&t-sul.tril>2.5&&Math.random()<.04){const up=scf(n.idx+1)*2;for(let i=0;i<8;i++)set(i%2?f:up,t+i*.07,.01);set(f,t+.6,.02);sul.tril=t}
+    sul.g.gain.setTargetAtTime(Math.min(.16,.05+(db-thr)/200),t,.08);act('suling')}
   else sul.g.gain.setTargetAtTime(0,t,.15);
 }
 
