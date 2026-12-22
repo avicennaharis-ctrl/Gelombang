@@ -120,6 +120,17 @@ input[type=range]{width:100%;accent-color:var(--acc);height:36px}
 .chk input{accent-color:var(--acc);width:20px;height:20px}
 h3{font-size:16px;margin:16px 0 0;color:var(--mut);font-weight:600}
 .hint{margin:4px 0 8px;color:var(--mut);font-size:14px;max-width:70ch}
+.master{display:block;font-weight:800;margin:4px 0 10px;max-width:420px}.master i{font-style:normal;color:var(--mut);font-weight:400;float:right}
+.grp{margin:14px 0 6px;font-weight:800;font-size:15px}
+.mx{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:8px}
+.st{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:8px 12px 4px}
+.st:has(input[type=checkbox]:checked){border-color:var(--ink)}
+.st .top{display:flex;gap:10px;align-items:center;min-height:40px;cursor:pointer}
+.st input[type=checkbox]{accent-color:var(--acc);width:20px;height:20px;flex:none}
+.st b{display:block;font-size:15px;line-height:1.2}.st small{color:var(--mut);font-size:13px}
+.st em{font-style:normal;color:var(--mut);font-size:13px;margin-left:auto}
+.st i{width:12px;height:12px;border-radius:50%;background:var(--line);flex:none;transition:background .12s}
+.st i.lit{background:var(--acc)}
 .band{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:8px}
 .band label{display:flex;gap:10px;align-items:center;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;min-height:56px;cursor:pointer}
 .band label:has(input:checked){border-color:var(--ink)}
@@ -140,41 +151,24 @@ h3{font-size:16px;margin:16px 0 0;color:var(--mut);font-weight:600}
     <button data-p="hutan">Hutan malam</button>
     <button data-p="meditasi">Meditasi dalam</button>
   </div>
-  <div class="mix">
-    <label>Alam <i id="m-alamv">45%</i><small>angin, air, jangkrik, burung, hujan</small><input type="range" id="m-alam" min="0" max="100" value="45"></label>
-    <label>Meditasi <i id="m-medv">40%</i><small>dengung bernapas, mangkuk bernyanyi</small><input type="range" id="m-med" min="0" max="100" value="40"></label>
-    <label>Gamelan Jawa <i id="m-gamv">70%</i><small>melodi, gong, kempul, kenong, kethuk</small><input type="range" id="m-gam" min="0" max="100" value="70"></label>
-    <label>Ansambel <i id="m-ensv">85%</i><small>hasapi, suling, tagading, kendang, gangsa, siter</small><input type="range" id="m-ens" min="0" max="100" value="85"></label>
-  </div>
+  <h3>Pengatur suara</h3>
+  <p class="hint">Setiap suara punya saklar dan volumenya sendiri. Lampu merah menyala saat suara itu berbunyi.</p>
+  <label class="master">Volume utama <i id="v-masterv">80%</i><input type="range" id="v-master" min="0" max="100" value="80"></label>
+  <div id="mixer"></div>
 
-  <h3>Pemain ansambel</h3>
-  <p class="hint">Setiap pemain mendengarkan bagian bunyi yang berbeda. Kebisingan yang kaya bisa membangunkan banyak pemain sekaligus. Lampu merah menyala saat pemain berbunyi.</p>
-  <div class="band" id="band"></div>
-  <div class="ctl" style="margin:12px 0 4px">
+  <h3>Ritme</h3>
+  <div class="ctl" style="margin:8px 0 4px">
     <label>Sukat<select id="sukat">
       <option value="auto" selected>Otomatis (ikut kebisingan)</option>
       <option value="4/4">4/4</option><option value="3/4">3/4</option><option value="6/8">6/8</option>
       <option value="5/8">5/8</option><option value="7/8">7/8</option><option value="9/8">9/8 (aksak)</option>
     </select></label>
-    <label>Tempo dasar <i id="tempov">84 BPM</i><input type="range" id="tempo" min="50" max="160" value="84"></label>
+    <label>Tempo dasar <i id="tempov">92 BPM</i><input type="range" id="tempo" min="50" max="180" value="92"></label>
     <label>Kepadatan permainan <i id="densv">60%</i><input type="range" id="dens" min="5" max="100" value="60"></label>
   </div>
-  <div class="chk"><label><input type="checkbox" id="tempoAuto" checked> Tempo ikut kebisingan</label></div>
-
-  <h3>Suara alam</h3>
   <div class="chk">
-    <label><input type="checkbox" id="n-angin" checked> Angin</label>
-    <label><input type="checkbox" id="n-air" checked> Air mengalir</label>
-    <label><input type="checkbox" id="n-jangkrik" checked> Jangkrik</label>
-    <label><input type="checkbox" id="n-burung" checked> Burung</label>
-    <label><input type="checkbox" id="n-hujan"> Hujan rintik</label>
-  </div>
-  <h3>Meditasi &amp; gamelan</h3>
-  <div class="chk">
-    <label><input type="checkbox" id="drone" checked> Dengung latar</label>
-    <label><input type="checkbox" id="napas" checked> Panduan napas</label>
-    <label><input type="checkbox" id="mangkuk" checked> Mangkuk bernyanyi</label>
-    <label><input type="checkbox" id="gong" checked> Gong &amp; kenong</label>
+    <label><input type="checkbox" id="tempoAuto" checked> Tempo ikut kebisingan</label>
+    <label><input type="checkbox" id="napas"> Panduan napas (dengung ikut irama napas)</label>
   </div>
 
   <h3>Melodi</h3>
@@ -242,6 +236,13 @@ h3{font-size:16px;margin:16px 0 0;color:var(--mut);font-weight:600}
 <script>
 {
 const $=i=>document.getElementById(i);
+const CH=[
+  ['Ansambel Nusantara',[['hasapi','Hasapi','Batak Toba · petik ala gitar',80],['suling','Suling Batak','ala flute Irlandia · ikut senandung',70],['tagading','Tagading','Batak Toba',70],['kSunda','Kendang','Sunda',75],['ganrang','Ganrang','Makassar',65],['gangsa','Gangsa','Bali',60],['ceng','Ceng-ceng','Bali',45],['siter','Siter','gesek ala biola',55]]],
+  ['Gamelan Jawa',[['jawa','Melodi gamelan','saron, bonang, gendèr…',65],['gong','Gong ageng','',75],['kempul','Kempul','',60],['kenong','Kenong','',60],['kethuk','Kethuk','',50]]],
+  ['Meditasi',[['dengung','Dengung latar','',40],['mangkuk','Mangkuk bernyanyi','',45]]],
+  ['Alam',[['angin','Angin','',40],['air','Air mengalir','',40],['jangkrik','Jangkrik','',35],['burung','Burung','',35],['hujan','Hujan rintik','',0]]]];
+const CHK=CH.flatMap(g=>g[1].map(x=>x[0])),CONT=new Set(['angin','air','hujan','dengung']);
+$('mixer').innerHTML=CH.map(([g,items])=>'<div class="grp">'+g+'</div><div class="mx">'+items.map(([k,n,d,v])=>'<div class="st"><label class="top"><input type="checkbox" id="i-'+k+'"'+(v>0?' checked':'')+'><span><b>'+n+'</b>'+(d?'<small>'+d+'</small>':'')+'</span><em id="v-'+k+'v">'+v+'%</em><i id="l-'+k+'"></i></label><input type="range" id="v-'+k+'" min="0" max="100" value="'+v+'" aria-label="Volume '+n+'"></div>').join('')+'</div>').join('');
 const CAP=window.Capacitor,NATIVE=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform());
 const GP=NATIVE?(CAP.registerPlugin?CAP.registerPlugin('Gelombang'):CAP.Plugins&&CAP.Plugins.Gelombang):null;
 const SC={batak:[0,202,383,472,702],penta:[0,200,400,700,900],slendro:[0,240,480,720,960],pelog:[0,120,270,540,670,785,950],minor:[0,200,300,500,700,800,1000]};
@@ -249,7 +250,7 @@ const LBL={batak:['do','re','mi','fa','sol'],slendro:['1','2','3','5','6'],pelog
 const NM=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
 const R=(a,b)=>a+Math.random()*(b-a);
 
-let compN,outEl=null,wake=null,ac=null,master,dry,wet,recDest,noise,bus={},nat={},droneO=[],droneF,droneG,breath,timers=[];
+let ch={},compN,outEl=null,wake=null,ac=null,master,dry,wet,recDest,noise,bus={},nat={},droneO=[],droneF,droneG,breath,timers=[];
 let running=false,src='live',stopSrc=null,rec=null,chunks=[];
 let pts=[];
 let en=0,lastNote=0,lastBowl=0,pos=.5,count=0;
@@ -269,18 +270,18 @@ function initAudio(){
   dry=gain(1);dry.connect(master);
   wet=gain(.5);const conv=ac.createConvolver();conv.buffer=ir(5.5);wet.connect(conv);conv.connect(master);
   const dl=ac.createDelay(2);dl.delayTime.value=.55;const fb=gain(.3),dlo=gain(.18);wet.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(dlo);dlo.connect(master);
-  for(const k of['alam','med','gam','ens']){bus[k]=gain(0);bus[k].connect(dry);bus[k].connect(wet)}
+  for(const k of CHK){ch[k]=gain(0);ch[k].connect(dry);ch[k].connect(wet)}
   const n=ac.sampleRate*3;noise=ac.createBuffer(1,n,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
   // angin
-  nat.windF=filt('bandpass',500,.7);nat.angin=gain(0);chain(noiseSrc(),nat.windF,nat.angin,bus.alam);
+  nat.windF=filt('bandpass',500,.7);nat.angin=gain(0);chain(noiseSrc(),nat.windF,nat.angin,ch.angin);
   // air
-  nat.waterF=filt('bandpass',1800,4);nat.waterG=gain(0);nat.air=gain(0);chain(noiseSrc(),filt('highpass',500),nat.waterF,nat.waterG,nat.air,bus.alam);
+  nat.waterF=filt('bandpass',1800,4);nat.waterG=gain(0);nat.air=gain(0);chain(noiseSrc(),filt('highpass',500),nat.waterF,nat.waterG,nat.air,ch.air);
   // hujan
-  nat.rainG=gain(.6);nat.hujan=gain(0);chain(noiseSrc(),filt('highpass',3200),filt('lowpass',9000),nat.rainG,nat.hujan,bus.alam);
-  nat.jangkrik=gain(0);nat.jangkrik.connect(bus.alam);
-  nat.burung=gain(0);nat.burung.connect(bus.alam);
+  nat.rainG=gain(.6);nat.hujan=gain(0);chain(noiseSrc(),filt('highpass',3200),filt('lowpass',9000),nat.rainG,nat.hujan,ch.hujan);
+  nat.jangkrik=gain(0);nat.jangkrik.connect(ch.jangkrik);
+  nat.burung=gain(0);nat.burung.connect(ch.burung);
   // dengung meditasi
-  droneF=filt('lowpass',380,2);droneG=gain(0);chain(droneF,droneG,bus.med);
+  droneF=filt('lowpass',380,2);droneG=gain(0);chain(droneF,droneG,ch.dengung);
   [[.25,'sine',0],[.5,'sine',-4],[.5,'triangle',4],[.75,'sine',0]].forEach(([m,t,dt])=>{const o=ac.createOscillator();o.type=t;o.detune.value=dt;o.frequency.value=root()*m;const g=gain(t==='triangle'?.5:1);chain(o,g,droneF);o.start();droneO.push([o,m])});
   breath=ac.createOscillator();breath.frequency.value=.1;const bd=gain(0);breath.connect(bd);bd.connect(droneG.gain);breath.start();nat.breathD=bd;nat.breathT0=ac.currentTime;
   makeAn();origG=gain(0);origG.connect(master);sulingInit();
@@ -293,13 +294,11 @@ function applyAll(){
   if(!ac)return;
   if(origG)tgt(origG.gain,running?$('orig').value/100:0,.1);
   const r=$('rev').value/100;tgt(wet.gain,r*.95,.1);tgt(dry.gain,1-r*.35,.1);
-  tgt(bus.alam.gain,running?$('m-alam').value/100:0,.6);
-  tgt(bus.med.gain,running?$('m-med').value/100:0,.6);
-  tgt(bus.gam.gain,running?$('m-gam').value/100:0,.6);
-  tgt(bus.ens.gain,running?$('m-ens').value/100:0,.6);
-  for(const k of['angin','air','hujan','jangkrik','burung'])tgt(nat[k].gain,on('n-'+k)?1:0,.5);
-  tgt(droneG.gain,on('drone')?.09:0,1);
-  tgt(nat.breathD.gain,on('drone')&&on('napas')?.07:0,.5);
+  tgt(master.gain,$('v-master').value/100*1.1,.1);
+  for(const k of CHK)tgt(ch[k].gain,running&&eon(k)?$('v-'+k).value/100*1.25:0,.25);
+  for(const k of['air','hujan','jangkrik','burung'])tgt(nat[k].gain,1,.5);
+  tgt(droneG.gain,.09,1);
+  tgt(nat.breathD.gain,on('napas')?.07:0,.5);
   droneO.forEach(([o,m])=>tgt(o.frequency,root()*m,.4));
 }
 
@@ -308,24 +307,24 @@ function pan(node,p){if(!ac.createStereoPanner)return node;const s=ac.createSter
 function partial(f,amp,dec,dest,t,att){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(amp,t+(att||.003));g.gain.exponentialRampToValueAtTime(.0001,t+(att||.003)+dec);o.connect(g);g.connect(dest);o.start(t);o.stop(t+dec+.2)}
 function metal(f,v,parts,ombak,dest,p,at){const t=at||ac.currentTime+.01,g=gain(1);pan(g,p||0).connect(dest);parts.forEach(([r,a,d,att])=>{partial(f*r,a*v,d,g,t,att);if(ombak)partial(f*r+ombak,a*v*.8,d,g,t,att)})}
 const INS={
-  saron:(f,v,p,at)=>metal(f,v,[[1,.2,2.2],[2.76,.06,.6],[5.4,.025,.2]],4,bus.gam,p,at),
-  bonang:(f,v,p,at)=>metal(f*2,v,[[1,.15,1.3],[2.02,.04,.5],[3.03,.03,.25],[1.003,.05,.08,.001]],3.5,bus.gam,p,at),
-  gender:(f,v,p,at)=>metal(f,v,[[1,.16,3.6,.012],[3.9,.03,.9,.01]],3,bus.gam,p,at),
-  mangkuk:(f,v,p,at)=>bowl(f,v*.8,p,bus.gam,at),
-  bell:(f,v,p,at)=>{const t=at||ac.currentTime+.01,c=ac.createOscillator(),m=ac.createOscillator(),mg=ac.createGain(),g=ac.createGain();c.frequency.value=f;m.frequency.value=f*3.5;mg.gain.setValueAtTime(f*2*v,t);mg.gain.exponentialRampToValueAtTime(1,t+1.6);m.connect(mg);mg.connect(c.frequency);c.connect(g);pan(g,p).connect(bus.gam);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.18*v,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+3);[c,m].forEach(o=>{o.start(t);o.stop(t+3.1)})}
+  saron:(f,v,p,at)=>metal(f,v,[[1,.2,2.2],[2.76,.06,.6],[5.4,.025,.2]],4,ch.jawa,p,at),
+  bonang:(f,v,p,at)=>metal(f*2,v,[[1,.15,1.3],[2.02,.04,.5],[3.03,.03,.25],[1.003,.05,.08,.001]],3.5,ch.jawa,p,at),
+  gender:(f,v,p,at)=>metal(f,v,[[1,.16,3.6,.012],[3.9,.03,.9,.01]],3,ch.jawa,p,at),
+  mangkuk:(f,v,p,at)=>bowl(f,v*.8,p,ch.jawa,at),
+  bell:(f,v,p,at)=>{const t=at||ac.currentTime+.01,c=ac.createOscillator(),m=ac.createOscillator(),mg=ac.createGain(),g=ac.createGain();c.frequency.value=f;m.frequency.value=f*3.5;mg.gain.setValueAtTime(f*2*v,t);mg.gain.exponentialRampToValueAtTime(1,t+1.6);m.connect(mg);mg.connect(c.frequency);c.connect(g);pan(g,p).connect(ch.jawa);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.18*v,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+3);[c,m].forEach(o=>{o.start(t);o.stop(t+3.1)})}
 };
-function bowl(f,v,p,dest,at){const t=at||ac.currentTime+.01,g=gain(1);pan(g,p||0).connect(dest||bus.med);[[1,.16,10,.06],[2.71,.07,7,.05],[5.15,.03,4,.04],[8.4,.012,2,.03]].forEach(([r,a,d,att])=>{partial(f*r,a*v,d,g,t,att);partial(f*r+R(.6,1.8),a*v*.7,d,g,t,att)})}
-function gongAgeng(at){const f=root()/4,t=at||ac.currentTime+.01,g=gain(1);g.connect(bus.gam);
+function bowl(f,v,p,dest,at){const t=at||ac.currentTime+.01,g=gain(1);pan(g,p||0).connect(dest||ch.mangkuk);if(!dest)act('mangkuk');[[1,.16,10,.06],[2.71,.07,7,.05],[5.15,.03,4,.04],[8.4,.012,2,.03]].forEach(([r,a,d,att])=>{partial(f*r,a*v,d,g,t,att);partial(f*r+R(.6,1.8),a*v*.7,d,g,t,att)})}
+function gongAgeng(at){const f=root()/4,t=at||ac.currentTime+.01,g=gain(1);g.connect(ch.gong);act('gong');
   const o=ac.createOscillator(),og=ac.createGain();o.frequency.setValueAtTime(f*1.4,t);o.frequency.exponentialRampToValueAtTime(f,t+.12);og.gain.setValueAtTime(0,t);og.gain.linearRampToValueAtTime(.4,t+.02);og.gain.exponentialRampToValueAtTime(.0001,t+9);o.connect(og);og.connect(g);o.start(t);o.stop(t+9.2);
   partial(f+.9,.3,9,g,t,.03);partial(f*2.01,.08,6,g,t,.02);partial(f*2.83,.04,2.5,g,t,.01)}
-function kempul(at){metal(root()/2,1,[[1,.22,4],[2.03,.05,1.6]],1.6,bus.gam,-.2,at)}
-function kenong(at){metal(root()*Math.pow(2,SC[$('scale').value][3%SC[$('scale').value].length]/1200)/2,1,[[1,.18,3],[3,.03,.8]],2.5,bus.gam,.25,at)}
-function kethuk(at){const t=at||ac.currentTime+.01;const g=gain(1);g.connect(bus.gam);partial(root()/2,.12,.22,g,t);partial(root(),.03,.08,g,t)}
+function kempul(at){metal(root()/2,1,[[1,.22,4],[2.03,.05,1.6]],1.6,ch.kempul,-.2,at);act('kempul')}
+function kenong(at){metal(root()*Math.pow(2,SC[$('scale').value][3%SC[$('scale').value].length]/1200)/2,1,[[1,.18,3],[3,.03,.8]],2.5,ch.kenong,.25,at);act('kenong')}
+function kethuk(at){const t=at||ac.currentTime+.01;const g=gain(1);g.connect(ch.kethuk);act('kethuk');partial(root()/2,.12,.22,g,t);partial(root(),.03,.08,g,t)}
 
 /* alam: jangkrik, burung, air, hujan */
-function cricket(){if(!running||!on('n-jangkrik'))return;const t=ac.currentTime+.02,f=R(4100,4500),g=gain(1);pan(g,R(-.8,.8)).connect(nat.jangkrik);
+function cricket(){if(!running||!eon('jangkrik'))return;act('jangkrik');const t=ac.currentTime+.02,f=R(4100,4500),g=gain(1);pan(g,R(-.8,.8)).connect(nat.jangkrik);
   for(let i=0;i<3;i++){const o=ac.createOscillator(),e=ac.createGain();o.frequency.value=f;e.gain.setValueAtTime(0,t+i*.05);e.gain.linearRampToValueAtTime(.025,t+i*.05+.008);e.gain.linearRampToValueAtTime(0,t+i*.05+.03);o.connect(e);e.connect(g);o.start(t+i*.05);o.stop(t+i*.05+.04)}}
-function bird(){if(!running||!on('n-burung'))return;const t0=ac.currentTime+.02,g=gain(1);pan(g,R(-.9,.9)).connect(nat.burung);
+function bird(){if(!running||!eon('burung'))return;act('burung');const t0=ac.currentTime+.02,g=gain(1);pan(g,R(-.9,.9)).connect(nat.burung);
   const f1=R(1800,2600),f2=f1*R(1.3,1.7),n=1+Math.floor(R(1,4));
   for(let i=0;i<n;i++){const t=t0+i*R(.13,.2),o=ac.createOscillator(),e=ac.createGain(),vb=ac.createOscillator(),vg=gain(R(40,120));vb.frequency.value=R(18,35);vb.connect(vg);vg.connect(o.frequency);
     o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+.09);e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(.035,t+.015);e.gain.exponentialRampToValueAtTime(.0001,t+.12);
@@ -356,8 +355,9 @@ async function setupClock(){
     await ac.audioWorklet.addModule(URL.createObjectURL(new Blob([code],{type:'application/javascript'})));
     tickNode=new AudioWorkletNode(ac,'tik');const z=gain(0);tickNode.connect(z);z.connect(recDest);
     tickNode.port.onmessage=clockTick;
+    await ac.audioWorklet.addModule(URL.createObjectURL(new Blob([KS_CODE],{type:'application/javascript'})));ksSetup();
     if(fallbackT){clearInterval(fallbackT);fallbackT=null}
-  }catch(e){tickNode=null}
+  }catch(e){console.warn('worklet',e);tickNode=null}
 }
 
 function noteFor(p){
@@ -393,35 +393,68 @@ function noteFromHz(hz){
 const BANDS=[[50,150],[150,300],[300,600],[600,1200],[1200,2400],[2400,4800],[4800,9000],[9000,15000]];
 const bandE=new Float32Array(8).fill(-100),bandS=new Float32Array(8).fill(-100),bandFl=new Float32Array(8).fill(-100),drive=new Float32Array(8),flux=new Float32Array(8);
 const METERS={'4/4':[4,4,4,4],'3/4':[4,4,4],'6/8':[6,6],'5/8':[6,4],'7/8':[4,4,6],'9/8':[4,4,4,6]};
-const MEM={hasapi:3,suling:-1,tagading:2,kSunda:0,ganrang:6,bali:5,siter:4,jawa:-1};
 let ritDot=0,flatS=.2,onsets=[],lastOn=0,bpm=84,meter='4/4',accSet=new Set([0,4,8,12]),nSteps=16,step=0,bar=0,nextT=0,melQ=null,curIdx=5,lastAct=-99,lamp={},sul=null;
 function setMeter(m){meter=m;const g=METERS[m];nSteps=g.reduce((a,b)=>a+b,0);accSet=new Set();let c=0;for(const x of g){accSet.add(c);c+=x}}
 function scf(i){const sc=SC[$('scale').value],L=sc.length,o=Math.floor(i/L),d=((i%L)+L)%L;return root()*Math.pow(2,(o*1200+sc[d])/1200)}
 function act(k){lamp[k]=performance.now()}
 function eon(k){return on('i-'+k)}
-/* --- suara pemain --- */
-function pluck(f,v,t,p,o){const g=gain(1),pk=ac.createBiquadFilter();pk.type='peaking';pk.frequency.value=o.nasal;pk.gain.value=o.boost;pk.Q.value=1.6;g.connect(pk);pan(pk,p).connect(bus.ens);
+/* --- suara pemain (setiap suara punya kanal sendiri: ch[nama]) --- */
+function pluck(f,v,t,p,o){const g=gain(1),pk=ac.createBiquadFilter();pk.type='peaking';pk.frequency.value=o.nasal;pk.gain.value=o.boost;pk.Q.value=1.6;g.connect(pk);pan(pk,p).connect(o.dest||ch.hasapi);
   for(let h=1;h<=o.n;h++){const os=ac.createOscillator(),e=ac.createGain(),fr=f*h*(1+.0006*h*h);os.frequency.setValueAtTime(o.from?o.from*h:fr*1.012,t);os.frequency.exponentialRampToValueAtTime(fr,t+(o.from?.06:.03));
-    const a=o.harm?o.amp*v*Math.pow(10,o.harm[h-1]/20):o.amp*v/Math.pow(h,o.tilt),d=o.dec/(1+(h-1)*.4);e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(a,t+.002);e.gain.exponentialRampToValueAtTime(.0001,t+d);os.connect(e);e.connect(g);os.start(t);os.stop(t+d+.05)}
-  if(o.course){const os=ac.createOscillator(),e=ac.createGain();os.frequency.value=f*1.002;e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(o.amp*v*.6,t+.002);e.gain.exponentialRampToValueAtTime(.0001,t+o.dec);os.connect(e);e.connect(g);os.start(t);os.stop(t+o.dec+.05)}}
-const HASAPI_H=[0,-8.6,-22.4,-17.5,-32.6,-23.7,-33.3,-29.9,-40.3,-37.8];let hasLast=0;
-const hasapi=(f,v,t,p,d)=>{const from=!d&&hasLast&&Math.random()<.3?hasLast:0;if(!d)hasLast=f;pluck(f,v,t,p,{n:10,harm:HASAPI_H,amp:.1*(d?.8:1),dec:d?.4:.55,nasal:2100,boost:6,from});noiseHit(t,.035*v,'highpass',4200,.7,.012);act('hasapi')};
-const siter=(f,v,t,p)=>{pluck(f,v,t,p,{n:6,amp:.06,tilt:1,dec:2.4,nasal:3200,boost:5,course:1});act('siter')};
-function noiseHit(t,v,type,fq,q,dec,dest){const s=ac.createBufferSource();s.buffer=noise;const b=filt(type,fq,q),e=gain(0);e.gain.setValueAtTime(v,t);e.gain.exponentialRampToValueAtTime(.0001,t+dec);chain(s,b,e,dest||bus.ens);s.start(t,R(0,2));s.stop(t+dec+.02)}
-function membrane(t,f0,f1,dec,v,p){const o=ac.createOscillator(),e=gain(0),out=gain(1);pan(out,p||0).connect(bus.ens);o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+Math.min(.25,dec*.5));e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(v,t+.003);e.gain.exponentialRampToValueAtTime(.0001,t+dec);o.connect(e);e.connect(out);o.start(t);o.stop(t+dec+.05)}
-const tagading=(f,v,t,p)=>{membrane(t,f*1.7,f,.38,.28*v,p);membrane(t,f*2.4,f*1.5,.14,.07*v,p);noiseHit(t,.05*v,'bandpass',2200,1.2,.02);act('tagading')};
-const kSunda={dong:(t,v)=>{membrane(t,88,142,.55,.42*v,-.15);noiseHit(t,.05*v,'lowpass',500,.7,.04);act('kSunda')},
-  tung:(t,v)=>{membrane(t,420,380,.2,.18*v,.2);membrane(t,960,900,.08,.04*v,.2);act('kSunda')},
-  peung:(t,v)=>{noiseHit(t,.22*v,'bandpass',950,1.1,.06);membrane(t,300,250,.05,.08*v,.1);act('kSunda')}};
-const ganrang=(t,v)=>{noiseHit(t,.32*v,'bandpass',3100,1.4,.045);noiseHit(t,.12*v,'highpass',6000,.7,.03);membrane(t,260,210,.09,.16*v,-.3);act('ganrang')};
-const gangsa=(f,v,t,p)=>{metal(f,v,[[1,.13,1.1],[2.74,.04,.35],[5.2,.015,.12]],7,bus.ens,p,t);act('bali')};
-const ceng=(t,v)=>{for(let i=0;i<3;i++)noiseHit(t+i*.004,.09*v,'bandpass',R(5200,8200),.9,.11);act('bali')};
-function sulingInit(){const o=ac.createOscillator(),o2=ac.createOscillator(),vib=ac.createOscillator(),vg=gain(9),g=gain(0),lp=filt('lowpass',3200,.7),br=ac.createBufferSource();
-  o.type='triangle';o2.type='sine';o.frequency.value=o2.frequency.value=440;vib.frequency.value=5.6;vib.connect(vg);vg.connect(o.detune);vg.connect(o2.detune);
-  const g2=gain(.5);o2.connect(g2);g2.connect(lp);o.connect(lp);lp.connect(g);
-  const ws=ac.createWaveShaper(),cv=new Float32Array(512);for(let i=0;i<512;i++){const x=i/255.5-1;cv[i]=Math.tanh(3.2*x)}ws.curve=cv;
-  const bz=filt('bandpass',2600,1.3),bzG=gain(.32);chain(lp,ws,bz,bzG,g);br.buffer=noise;br.loop=true;const bf=filt('bandpass',1400,2.5),bg=gain(.35);chain(br,bf,bg,g);g.connect(bus.ens);
-  [o,o2,vib,br].forEach(x=>x.start());sul={o,o2,g,bf,vg,idx:-1,since:0,tril:0}}
+    const a=o.harm?o.amp*v*Math.pow(10,o.harm[h-1]/20):o.amp*v/Math.pow(h,o.tilt),d=o.dec/(1+(h-1)*.4);e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(a,t+.002);e.gain.exponentialRampToValueAtTime(.0001,t+d);os.connect(e);e.connect(g);os.start(t);os.stop(t+d+.05)}}
+function noiseHit(t,v,type,fq,q,dec,dest){const s=ac.createBufferSource();s.buffer=noise;const b=filt(type,fq,q),e=gain(0);e.gain.setValueAtTime(v,t);e.gain.exponentialRampToValueAtTime(.0001,t+dec);chain(s,b,e,dest);s.start(t,R(0,2));s.stop(t+dec+.02)}
+function membrane(t,f0,f1,dec,v,p,dest){const o=ac.createOscillator(),e=gain(0),out=gain(1);pan(out,p||0).connect(dest);o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+Math.min(.25,dec*.5));e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(v,t+.003);e.gain.exponentialRampToValueAtTime(.0001,t+dec);o.connect(e);e.connect(out);o.start(t);o.stop(t+dec+.05)}
+
+/* Hasapi: model senar petik Karplus-Strong (seperti gitar), dengan resonansi badan kayu */
+const HASAPI_H=[0,-8.6,-22.4,-17.5,-32.6,-23.7,-33.3,-29.9,-40.3,-37.8];let hasLast=0,ksNode=null;
+const KS_CODE=`class KS extends AudioWorkletProcessor{constructor(){super();this.v=[];this.q=[];this.port.onmessage=e=>this.q.push(e.data)}
+start(m,off){const N=4096,buf=new Float32Array(N),f0=m.from||m.f,comp=1-m.br,P0=sampleRate/f0-comp,P1=sampleRate/m.f-comp,L=Math.floor(P0);let lp=0;const ex=new Float32Array(L);
+for(let i=0;i<L;i++){lp+=(Math.random()*2-1-lp)*(.18+m.br*.5);ex[i]=lp}const k=Math.max(1,Math.floor(L*m.pos));for(let i=0;i<L;i++)buf[i]=ex[i]-(i>=k?ex[i-k]*.9:0);
+if(this.v.length>18)this.v.shift();const a=(m.pan+1)*Math.PI/4;
+this.v.push({buf,N,w:L,P:P0,P1,gl:m.from?Math.floor(.06*sampleRate):0,gi:0,g:Math.pow(10,-3/(m.f*m.dec)),b:m.br,off,age:0,life:Math.floor(m.dec*1.05*sampleRate),amp:m.v*.16,pl:Math.cos(a),pr:Math.sin(a)})}
+process(_,outs){const o=outs[0],L=o[0],R=o[1]||o[0],n=L.length,t0=currentTime;
+for(let i=this.q.length-1;i>=0;i--){const m=this.q[i],off=Math.round((m.t-t0)*sampleRate);if(off<n){this.q.splice(i,1);this.start(m,Math.max(0,off))}}
+for(let j=this.v.length-1;j>=0;j--){const v=this.v[j],N=v.N;for(let i=v.off;i<n;i++){if(v.gi<v.gl){v.P+=(v.P1-v.P)/(v.gl-v.gi);v.gi++}
+const rp=v.w-v.P,i0=Math.floor(rp),fr=rp-i0,a=v.buf[(i0+N)%N],b=v.buf[(i0+1+N)%N],c=v.buf[(i0-1+N)%N];
+const y=v.g*(v.b*(a+(b-a)*fr)+(1-v.b)*(c+(a-c)*fr));v.buf[v.w%N]=y;v.w++;const s=y*v.amp;L[i]+=s*v.pl;if(R!==L)R[i]+=s*v.pr}
+v.age+=n-v.off;v.off=0;if(v.age>v.life)this.v.splice(j,1)}return true}}
+registerProcessor('ks',KS)`;
+function ksSetup(){try{ksNode=new AudioWorkletNode(ac,'ks',{numberOfInputs:0,outputChannelCount:[2]});let n=ksNode;
+  for(const[fq,gn,q]of[[205,5,1.3],[470,4,1.5],[2500,3,1.2]]){const b=ac.createBiquadFilter();b.type='peaking';b.frequency.value=fq;b.gain.value=gn;b.Q.value=q;n.connect(b);n=b}
+  const lp=filt('lowpass',3500,.7);n.connect(lp);lp.connect(ch.hasapi);document.documentElement.dataset.ks='1'}catch(e){console.warn('ks',e);ksNode=null}}
+const hasapi=(f,v,t,p,d)=>{const from=!d&&hasLast&&Math.random()<.3?hasLast:0;if(!d)hasLast=f;
+  if(ksNode)ksNode.port.postMessage({t,f,from,v:v*(d?.75:1),dec:d?1.2:2,br:d?.42:.5,pos:d?.22:.17,pan:p});
+  else pluck(f,v,t,p,{n:10,harm:HASAPI_H,amp:.1*(d?.8:1),dec:d?.4:.55,nasal:2100,boost:6,from,dest:ch.hasapi});
+  act('hasapi')};
+
+/* Siter dengan suara gesek ala biola: dua gergaji, vibrato tertunda, desis busur, formant badan biola */
+let vioN=0;
+function violin(f,v,t,dur,p){if(vioN>=3)return;vioN++;
+  const out=gain(0);pan(out,p).connect(ch.siter);const hp=filt('highpass',190,.7),lp=filt('lowpass',7000,.7);let n=hp;
+  for(const[fq,gn,q]of[[290,6,1.4],[460,4,1.5],[1100,-4,1],[2900,7,1.1],[4300,3,1.5]]){const b=ac.createBiquadFilter();b.type='peaking';b.frequency.value=fq;b.gain.value=gn;b.Q.value=q;n.connect(b);n=b}
+  n.connect(lp);lp.connect(out);
+  const o1=ac.createOscillator(),o2=ac.createOscillator(),og=gain(.5);o1.type=o2.type='sawtooth';o1.frequency.value=o2.frequency.value=f;o2.detune.value=4;o1.connect(og);o2.connect(og);og.connect(hp);
+  const vib=ac.createOscillator(),vg=gain(0);vib.frequency.value=R(5.5,6.3);vib.connect(vg);vg.connect(o1.detune);vg.connect(o2.detune);vg.gain.setValueAtTime(0,t);vg.gain.linearRampToValueAtTime(14,t+Math.min(.4,dur*.6));
+  o1.frequency.setValueAtTime(f*.985,t);o1.frequency.exponentialRampToValueAtTime(f,t+.06);
+  const ns=ac.createBufferSource();ns.buffer=noise;ns.loop=true;const nb=filt('bandpass',Math.min(6000,f*6),1),ng=gain(.12);ns.connect(nb);nb.connect(ng);ng.connect(hp);
+  const A=.12*v,att=Math.min(.12,dur*.3),rel=.3;out.gain.setValueAtTime(0,t);out.gain.linearRampToValueAtTime(A,t+att);out.gain.linearRampToValueAtTime(A*.85,t+Math.max(att+.01,dur));out.gain.exponentialRampToValueAtTime(.0001,t+dur+rel);
+  [o1,o2,vib,ns].forEach(x=>{x.start(t);x.stop(t+dur+rel+.05)});o1.onended=()=>{vioN=Math.max(0,vioN-1)};act('siter')}
+
+const tagading=(f,v,t,p)=>{const d=ch.tagading;membrane(t,f*1.7,f,.38,.28*v,p,d);membrane(t,f*2.4,f*1.5,.14,.07*v,p,d);noiseHit(t,.05*v,'bandpass',2200,1.2,.02,d);act('tagading')};
+const kSunda={dong:(t,v)=>{membrane(t,88,142,.55,.42*v,-.15,ch.kSunda);noiseHit(t,.05*v,'lowpass',500,.7,.04,ch.kSunda);act('kSunda')},
+  tung:(t,v)=>{membrane(t,420,380,.2,.18*v,.2,ch.kSunda);membrane(t,960,900,.08,.04*v,.2,ch.kSunda);act('kSunda')},
+  peung:(t,v)=>{noiseHit(t,.22*v,'bandpass',950,1.1,.06,ch.kSunda);membrane(t,300,250,.05,.08*v,.1,ch.kSunda);act('kSunda')}};
+const ganrang=(t,v)=>{noiseHit(t,.32*v,'bandpass',3100,1.4,.045,ch.ganrang);noiseHit(t,.12*v,'highpass',6000,.7,.03,ch.ganrang);membrane(t,260,210,.09,.16*v,-.3,ch.ganrang);act('ganrang')};
+const gangsa=(f,v,t,p)=>{metal(f,v,[[1,.13,1.1],[2.74,.04,.35],[5.2,.015,.12]],7,ch.gangsa,p,t);act('gangsa')};
+const ceng=(t,v)=>{for(let i=0;i<3;i++)noiseHit(t+i*.004,.09*v,'bandpass',R(5200,8200),.9,.11,ch.ceng);act('ceng')};
+
+/* Suling dengan karakter flute Irlandia: nada bulat, napas berdesis, hiasan cut / tap / roll */
+function sulingInit(){const g=gain(0),lp=filt('lowpass',4800,.6);lp.connect(g);g.connect(ch.suling);
+  const mk=(amp)=>{const o=ac.createOscillator(),a=gain(amp);o.connect(a);a.connect(lp);o.start();return o};
+  const o1=mk(1),o2=mk(.16),o3=mk(.05),vib=ac.createOscillator(),vg=gain(0);vib.frequency.value=5.2;vib.connect(vg);[o1,o2,o3].forEach(o=>vg.connect(o.detune));vib.start();
+  const br=ac.createBufferSource();br.buffer=noise;br.loop=true;const bf=filt('bandpass',600,7),bg=gain(1.1),air=filt('highpass',2500,.5),ag=gain(.05);
+  br.connect(bf);bf.connect(bg);bg.connect(lp);br.connect(air);air.connect(ag);ag.connect(g);br.start();
+  sul={o1,o2,o3,g,bf,vg,idx:-1,since:0,orn:0}}
 /* --- penjadwal ketukan --- */
 function stepDur(){return 60/bpm/4}
 function rhythm(){
@@ -444,17 +477,17 @@ function playStep(s,t){
   const P=(k)=>Math.random()<Math.min(.95,drive[k]*w*dens);
   ritDot=s;
   if(melQ){if(eon('jawa')){INS[$('inst').value](melQ.f,melQ.v,melQ.p,t);act('jawa')}melQ=null}
-  if(on('gong')&&live){if(s===0&&bar%4===0)gongAgeng(t);else if(s===0)kenong(t);else if(acc&&bar%2)kempul(t);else if(acc)kethuk(t)}
+  if(live){if(s===0&&bar%4===0&&eon('gong'))gongAgeng(t);else if(s===0&&eon('kenong'))kenong(t);else if(acc&&bar%2&&eon('kempul'))kempul(t);else if(acc&&eon('kethuk'))kethuk(t)}
   if(eon('kSunda')){if(acc&&P(0))kSunda.dong(t,.6+drive[0]*.4);else if(s%4===2&&P(1))kSunda.tung(t,.5+drive[1]*.5);else if(s%2===1&&P(6))kSunda.peung(t,.4+drive[6]*.6)}
   if(eon('ganrang')&&P(6)){const n=drive[6]>.6&&!acc?3:1,d=stepDur()/n;for(let i=0;i<n;i++)ganrang(t+i*d,(acc?1:.6)*(i?.7:1))}
   if(eon('tagading')&&s%2===0&&P(2)){const pat=[0,2,1,3,4,2];tagading(scf(pat[((s>>1)+bar)%6]-L)*1,.6+drive[2]*.4,t,R(-.5,.5))}
   if(eon('hasapi')){const pat=[0,2,1,3,0,2,4,2];
     const hp=Math.min(.95,(drive[3]+drive[4]*.5)*dens*(acc?1.2:.9));
-    if(s%2===0&&Math.random()<hp){const mp=[3,2,3,2,1,2,3,2],f=scf(curIdx%L+L+mp[((s>>1)+bar*3)%8]);hasapi(f,.6+drive[3]*.4,t,-.35);if(drive[3]>.5&&!acc)hasapi(f,.45,t+stepDur(),-.35)}
+    if(s%2===0&&Math.random()<hp){const mp=[3,2,3,2,1,2,3,2],f=scf(L+((curIdx%L)+mp[((s>>1)+bar*3)%8])%L);hasapi(f,.6+drive[3]*.4,t,-.35);if(drive[3]>.5&&!acc)hasapi(f,.45,t+stepDur(),-.35)}
     if(s%4===2&&Math.random()<Math.min(.9,(drive[3]+drive[2])*dens*.8))hasapi(scf([3,4][((s>>2)+bar)%2]%L),.55,t,.3,1)}
-  if(eon('siter')&&(acc||s%4===2)&&P(4)){const f=scf(curIdx%L+L+(s%3)),d=stepDur()/3;for(let i=0;i<3;i++)siter(i===1?f*2:f,.7-i*.15,t+i*d,.35)}
-  if(eon('bali')){if(drive[5]>.2&&Math.random()<Math.min(.9,drive[5]*dens*.9)){const b=curIdx%L+L,cell=s%2===0?[0,1,0,2]:[2,3,2,1];gangsa(scf(b+cell[(s>>1)%4]),.55+drive[5]*.45,t,s%2?.4:-.4)}
-    if(!acc&&s%2===1&&P(7))ceng(t,.5+drive[7]*.5)}
+  if(eon('siter')&&acc&&P(4)){const mot=[0,2,4,1,3,2],f=scf(curIdx%L+L+mot[(bar*2+s)%6]),dur=stepDur()*[2,3,4,6][Math.floor(R(0,4))];violin(f,.6+drive[4]*.4,t,dur,.3)}
+  {if(eon('gangsa')&&drive[5]>.2&&Math.random()<Math.min(.9,drive[5]*dens*.9)){const b=curIdx%L+L,cell=s%2===0?[0,1,0,2]:[2,3,2,1];gangsa(scf(b+cell[(s>>1)%4]),.55+drive[5]*.45,t,s%2?.4:-.4)}
+    if(eon('ceng')&&!acc&&s%2===1&&P(7))ceng(t,.5+drive[7]*.5)}
 }
 function ensAnalyze(t,loud){
   const bw=ac.sampleRate/an.fftSize;let sumF=0,lnS=0,lin=0,cnt=0;
@@ -473,13 +506,17 @@ function ensAnalyze(t,loud){
 }
 function sulingTick(hz,voiced,db,thr){
   if(!sul)return;const t=ac.currentTime,go=voiced&&eon('suling')&&running;
-  if(go){const n=noteFromHz(hz),f=n.f*2,set=(x,at,tc)=>{sul.o.frequency.setTargetAtTime(x,at,tc);sul.o2.frequency.setTargetAtTime(x*2,at,tc);sul.bf.frequency.setTargetAtTime(x*1.5,at,tc)};
-    if(n.idx!==sul.idx){const up=scf(n.idx+1)*2;sul.o.frequency.cancelScheduledValues(t);sul.o2.frequency.cancelScheduledValues(t);
-      if(Math.random()<.6){set(up,t,.008);set(f,t+.05,.02)}else set(f,t,.03);
-      noiseHit(t,.05,'bandpass',f*3,2,.05);sul.vg.gain.setValueAtTime(0,t);sul.vg.gain.linearRampToValueAtTime(10,t+.5);sul.idx=n.idx;sul.since=t}
-    else if(t-sul.since>.9&&t-sul.tril>2.5&&Math.random()<.04){const up=scf(n.idx+1)*2;for(let i=0;i<8;i++)set(i%2?f:up,t+i*.07,.01);set(f,t+.6,.02);sul.tril=t}
-    sul.g.gain.setTargetAtTime(Math.min(.16,.05+(db-thr)/200),t,.08);act('suling')}
-  else sul.g.gain.setTargetAtTime(0,t,.15);
+  const set=(x,at,tc)=>{sul.o1.frequency.setTargetAtTime(x,at,tc);sul.o2.frequency.setTargetAtTime(2*x,at,tc);sul.o3.frequency.setTargetAtTime(3*x,at,tc);sul.bf.frequency.setTargetAtTime(x,at,tc)};
+  if(!go){sul.g.gain.setTargetAtTime(0,t,.12);return}
+  const n=noteFromHz(hz);let k=2;while(n.f*k>1200)k/=2;while(n.f*k<290)k*=2;const f=n.f*k,up=scf(n.idx+1)*k,dn=scf(n.idx-1)*k,lvl=Math.min(.11,.04+(db-thr)/300);
+  if(n.idx!==sul.idx){[sul.o1,sul.o2,sul.o3,sul.bf].forEach(o=>o.frequency.cancelScheduledValues(t));const r=Math.random();
+    if(r<.45){set(up,t,.004);set(f,t+.035,.006)}else if(r<.6){set(f,t,.006);set(dn,t+.06,.003);set(f,t+.085,.004)}else set(f,t,.012);
+    sul.g.gain.cancelScheduledValues(t);sul.g.gain.setTargetAtTime(lvl*.35,t,.008);sul.g.gain.setTargetAtTime(lvl,t+.03,.03);
+    noiseHit(t,.04,'bandpass',f*2,1.5,.04,ch.suling);
+    sul.vg.gain.cancelScheduledValues(t);sul.vg.gain.setValueAtTime(0,t);sul.vg.gain.linearRampToValueAtTime(5,t+.6);sul.idx=n.idx;sul.since=t}
+  else{if(t-sul.since>.8&&t-sul.orn>2&&Math.random()<.05){set(up,t,.004);set(f,t+.04,.005);set(dn,t+.12,.004);set(f,t+.15,.005);sul.orn=t}
+    sul.g.gain.setTargetAtTime(lvl,t,.08)}
+  act('suling');
 }
 
 function analyze(){
@@ -509,13 +546,13 @@ function analyze(){
       const v2=Math.max(.3,Math.min(1,(db-thr)/25+.3));
       melQ={f:n.f,v:v2,p:R(-.4,.4)};if(n.idx!=null)curIdx=n.idx;hit=n;pend=0;lastNote=now;lastIdx=n.idx??-1;count++;lastAct=ac.currentTime;
       const big=onsetJump>14;
-      if(on('mangkuk')&&(big||count%24===12)&&now-lastBowl>8000){bowl(root()/2*(pos>.5?1.5:1),.9,R(-.3,.3));lastBowl=now}
+      if(eon('mangkuk')&&(big||count%24===12)&&now-lastBowl>8000){bowl(root()/2*(pos>.5?1.5:1),.9,R(-.3,.3));lastBowl=now}
       if(big&&Math.random()<.6)bird();
       $('nn').textContent=n.name;$('nf').textContent=Math.round(n.f)+' Hz';
     }
   }
   if(running){droneF.frequency.setTargetAtTime(160+pos*900,ac.currentTime,.4);
-    nat.windF.frequency.setTargetAtTime(280+pos*900,ac.currentTime,.3);nat.angin.gain.setTargetAtTime(on('n-angin')?.35+en*.9:0,ac.currentTime,.4)}
+    nat.windF.frequency.setTargetAtTime(280+pos*900,ac.currentTime,.3);nat.angin.gain.setTargetAtTime(.35+en*.9,ac.currentTime,.4)}
   if(voiced)lastHz=hz;
   $('val').textContent=voiced?Math.round(hz)+' Hz':'—';
   $('unit').textContent=(loud?(voiced?'nada terdeteksi':'bunyi tanpa nada jelas'):'hening')+' · '+Math.round(db)+' dB';
@@ -565,7 +602,7 @@ function toggle(){
   running=!running;
   if(running)startOutput();else stopOutput();
   $('play').textContent=running?'Berhenti':'Mulai';$('play').classList.toggle('stop',running);
-  if(running){begin();setTimeout(()=>{if(running&&on('gong'))gongAgeng()},300)}
+  if(running){begin();setTimeout(()=>{if(running&&eon('gong'))gongAgeng()},300)}
   else{stopSrc&&stopSrc();stopSrc=null;stopNature();clearInterval(fallbackT);fallbackT=null;$('val').textContent='—';if(rec&&rec.state==='recording')rec.stop()}
   applyAll();
 }
@@ -594,25 +631,23 @@ $('night').onclick=()=>{$('night').hidden=true;if(document.fullscreenElement)doc
 document.querySelectorAll('input[name=src]').forEach(r=>r.onchange=()=>{src=r.value;$('filebox').hidden=src!=='file';if(running){stopSrc&&stopSrc();stopSrc=(src==='live'?startLive:src==='file'?startFile:startDemo)()}else msg('')});
 $('file').onchange=e=>loadAudio(e.target.files[0]);$('cap').onchange=e=>loadAudio(e.target.files[0]);
 
-{const M=[['jawa','Melodi gamelan','Jawa · ikut nada'],['suling','Suling Batak','Batak Toba · ikut senandung'],['hasapi','Hasapi','Batak Toba · pita tengah'],['tagading','Tagading','Batak Toba · pita rendah-tengah'],['kSunda','Kendang','Sunda · rendah & tinggi'],['ganrang','Ganrang','Makassar · hentakan tajam'],['bali','Gangsa & ceng-ceng','Bali · pita tinggi'],['siter','Siter','Jawa · pita tengah-atas']];
-  $('band').innerHTML=M.map(([k,n,d])=>'<label><input type="checkbox" id="i-'+k+'" checked><span><b>'+n+'</b><small>'+d+'</small></span><i id="l-'+k+'"></i></label>').join('')}
 const bind=(id,lab,fmt)=>{const e=$(id);const u=()=>{$(lab).textContent=fmt(e.value);applyAll()};e.addEventListener('input',u);u()};
 bind('sens','sensv',v=>v);bind('gap','gapv',v=>v+' ms');bind('oct','octv',v=>v);bind('rev','revv',v=>v+'%');bind('spd','spdv',v=>v+'×');bind('orig','origv',v=>v+'%');
-for(const k of['alam','med','gam','ens'])bind('m-'+k,'m-'+k+'v',v=>v+'%');
+for(const k of CHK){bind('v-'+k,'v-'+k+'v',v=>v+'%');$('i-'+k).addEventListener('change',applyAll)}
+bind('v-master','v-masterv',v=>v+'%');
 bind('tempo','tempov',v=>v+' BPM');bind('dens','densv',v=>v+'%');
-['n-angin','n-air','n-jangkrik','n-burung','n-hujan','drone','napas','root'].forEach(id=>$(id).addEventListener('change',applyAll));
+['napas','root'].forEach(id=>$(id).addEventListener('change',applyAll));
 
-const ALLI={'i-hasapi':1,'i-suling':1,'i-tagading':1,'i-kSunda':1,'i-ganrang':1,'i-bali':1,'i-siter':1,'i-jawa':1};
-const OFFI=Object.fromEntries(Object.keys(ALLI).map(k=>[k,0]));
+const mkP=(vol,o)=>{const r={};for(const k of CHK){r['i-'+k]=vol[k]>0?1:0;r['v-'+k]=vol[k]||0}return Object.assign(r,o)};
 const PRE={
-  nusantara:{...ALLI,'m-alam':45,'m-med':40,'m-gam':70,'m-ens':85,'n-angin':1,'n-air':1,'n-jangkrik':1,'n-burung':1,'n-hujan':0,drone:1,napas:0,mangkuk:1,gong:1,inst:'saron',scale:'pelog',gap:300,rev:45,sens:60,dens:60,sukat:'auto',tempoAuto:1},
-  batak:{...OFFI,'i-hasapi':1,'i-suling':1,'i-tagading':1,'m-alam':30,'m-med':15,'m-gam':35,'m-ens':100,'n-angin':1,'n-air':1,'n-jangkrik':0,'n-burung':1,'n-hujan':0,drone:0,napas:0,mangkuk:0,gong:1,inst:'saron',scale:'batak',root:'174.61',tempo:160,gap:200,rev:30,sens:62,dens:85,sukat:'auto',tempoAuto:1},
-  sundamks:{...OFFI,'i-kSunda':1,'i-ganrang':1,'i-siter':1,'i-suling':1,'i-jawa':1,'m-alam':30,'m-med':25,'m-gam':60,'m-ens':95,'n-angin':1,'n-air':0,'n-jangkrik':1,'n-burung':0,'n-hujan':0,drone:1,napas:0,mangkuk:0,gong:1,inst:'bonang',scale:'slendro',gap:260,rev:40,sens:62,dens:75,sukat:'auto',tempoAuto:1},
-  bali:{...OFFI,'i-bali':1,'i-kSunda':1,'i-jawa':1,'m-alam':30,'m-med':20,'m-gam':70,'m-ens':95,'n-angin':0,'n-air':1,'n-jangkrik':1,'n-burung':0,'n-hujan':0,drone:1,napas:0,mangkuk:0,gong:1,inst:'gender',scale:'pelog',gap:240,rev:35,sens:65,dens:85,sukat:'auto',tempoAuto:1},
-  campur:{...ALLI,'i-ganrang':0,'i-bali':0,'m-ens':40,dens:35,sukat:'4/4',tempoAuto:0,'m-alam':60,'m-med':60,'m-gam':80,'n-angin':1,'n-air':1,'n-jangkrik':1,'n-burung':1,'n-hujan':0,drone:1,napas:1,mangkuk:1,gong:1,inst:'saron',scale:'slendro',gap:380,rev:55,sens:55},
-  gamelan:{...OFFI,'i-jawa':1,'i-siter':1,'m-ens':50,dens:45,sukat:'4/4',tempoAuto:0,'m-alam':20,'m-med':30,'m-gam':100,'n-angin':1,'n-air':0,'n-jangkrik':0,'n-burung':0,'n-hujan':0,drone:1,napas:0,mangkuk:0,gong:1,inst:'saron',scale:'pelog',gap:320,rev:45,sens:60},
-  hutan:{...OFFI,'i-suling':1,'i-siter':1,'i-jawa':1,'m-ens':45,dens:30,sukat:'auto',tempoAuto:1,'m-alam':100,'m-med':35,'m-gam':45,'n-angin':1,'n-air':1,'n-jangkrik':1,'n-burung':1,'n-hujan':1,drone:1,napas:0,mangkuk:1,gong:0,inst:'gender',scale:'slendro',gap:700,rev:65,sens:45},
-  meditasi:{...OFFI,'i-suling':1,'i-jawa':1,'m-ens':35,dens:20,sukat:'6/8',tempoAuto:0,'m-alam':45,'m-med':100,'m-gam':35,'n-angin':0,'n-air':1,'n-jangkrik':0,'n-burung':0,'n-hujan':0,drone:1,napas:1,mangkuk:1,gong:1,inst:'mangkuk',scale:'slendro',gap:1400,rev:80,sens:40}
+  nusantara:mkP({hasapi:80,suling:70,tagading:70,kSunda:75,ganrang:65,gangsa:60,ceng:45,siter:55,jawa:65,gong:75,kempul:60,kenong:60,kethuk:50,dengung:40,mangkuk:45,angin:40,air:40,jangkrik:35,burung:35},{inst:'saron',scale:'pelog',root:'220',tempo:92,gap:300,rev:45,sens:60,dens:60,sukat:'auto',tempoAuto:1,napas:0}),
+  batak:mkP({hasapi:95,suling:80,tagading:80,gong:45,kempul:30,angin:30,air:30,burung:30},{inst:'saron',scale:'batak',root:'174.61',tempo:160,gap:200,rev:30,sens:62,dens:85,sukat:'auto',tempoAuto:1,napas:0}),
+  sundamks:mkP({kSunda:90,ganrang:85,siter:70,suling:70,jawa:60,gong:60,kempul:50,kenong:50,kethuk:45,dengung:30,angin:30,jangkrik:30},{inst:'bonang',scale:'slendro',root:'220',tempo:100,gap:260,rev:40,sens:62,dens:75,sukat:'auto',tempoAuto:1,napas:0}),
+  bali:mkP({gangsa:90,ceng:70,kSunda:70,jawa:70,gong:65,kempul:55,kenong:55,kethuk:45,air:30,jangkrik:30,dengung:25},{inst:'gender',scale:'pelog',root:'220',tempo:120,gap:240,rev:35,sens:65,dens:85,sukat:'auto',tempoAuto:1,napas:0}),
+  campur:mkP({hasapi:45,suling:55,tagading:40,kSunda:40,siter:45,jawa:75,gong:70,kempul:55,kenong:55,kethuk:45,dengung:60,mangkuk:60,angin:60,air:60,jangkrik:55,burung:55},{inst:'saron',scale:'slendro',root:'220',tempo:80,gap:380,rev:55,sens:55,dens:35,sukat:'4/4',tempoAuto:0,napas:1}),
+  gamelan:mkP({jawa:95,siter:50,gong:85,kempul:70,kenong:70,kethuk:60,dengung:35,angin:20},{inst:'saron',scale:'pelog',root:'220',tempo:76,gap:320,rev:45,sens:60,dens:45,sukat:'4/4',tempoAuto:0,napas:0}),
+  hutan:mkP({suling:50,siter:40,jawa:45,dengung:40,mangkuk:40,angin:90,air:90,jangkrik:85,burung:85,hujan:70},{inst:'gender',scale:'slendro',root:'220',tempo:70,gap:700,rev:65,sens:45,dens:30,sukat:'auto',tempoAuto:1,napas:0}),
+  meditasi:mkP({suling:45,jawa:40,gong:45,kenong:35,dengung:100,mangkuk:90,air:50},{inst:'mangkuk',scale:'slendro',root:'220',tempo:60,gap:1400,rev:80,sens:40,dens:20,sukat:'6/8',tempoAuto:0,napas:1})
 };
 document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('[data-p]').forEach(x=>x.classList.toggle('on',x===b));
@@ -645,7 +680,7 @@ function draw(){
   if(cv.width!==w*r||cv.height!==h*r){cv.width=w*r;cv.height=h*r}
   cx.setTransform(r,0,0,r,0,0);cx.clearRect(0,0,w,h);
   let br=0;
-  if(running&&ac&&on('napas')&&on('drone')){br=Math.sin(2*Math.PI*.1*(ac.currentTime-nat.breathT0));
+  if(running&&ac&&on('napas')&&eon('dengung')){br=Math.sin(2*Math.PI*.1*(ac.currentTime-nat.breathT0));
     cx.fillStyle='rgba(224,57,43,'+(.06+.06*(br+1))+')';cx.beginPath();cx.arc(w/2,h*.5,Math.min(w,h)*(.18+.1*br),0,7);cx.fill();
     const t=Math.cos(2*Math.PI*.1*(ac.currentTime-nat.breathT0))>0?'tarik napas…':'hembuskan…';if(cue.textContent!==t)cue.textContent=t;cue.style.opacity=1}
   else cue.style.opacity=0;
@@ -655,7 +690,7 @@ function draw(){
   if(running&&ac){$('rit').textContent='♩ '+Math.round(bpm)+' · '+meter;
     const g=METERS[meter],n=nSteps,dw=Math.min(16,(w-40)/n),x0=(w-dw*n)/2,y=h-26;let c=0;const starts=new Set();for(const q of g){starts.add(c);c+=q}
     for(let i=0;i<n;i++){const big=starts.has(i);cx.fillStyle=i===ritDot?'#e0392b':big?'rgba(241,236,228,.7)':'rgba(241,236,228,.22)';cx.beginPath();cx.arc(x0+dw*i+dw/2,y,big?4.5:2.6,0,7);cx.fill()}
-    const pn=performance.now();for(const k of Object.keys(MEM)){const el=$('l-'+k);if(el)el.classList.toggle('lit',pn-(lamp[k]||0)<160)}}
+    const pn=performance.now();for(const k of CHK){const el=$('l-'+k);if(el)el.classList.toggle('lit',CONT.has(k)?eon(k):pn-(lamp[k]||0)<160)}}
   if(pts.length>1){
     let mn=Infinity,mx=-Infinity;for(const p of pts){if(p.v<mn)mn=p.v;if(p.v>mx)mx=p.v}
     const pad=(mx-mn)*.15||1;mn-=pad;mx+=pad;

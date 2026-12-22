@@ -1,6 +1,6 @@
 {
   "name": "gelombang-android",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "private": true,
   "scripts": {
     "copy-web": "node copy-web.js"
