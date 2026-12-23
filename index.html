@@ -38,11 +38,14 @@ header p{margin:6px 0 0;color:var(--mut);max-width:62ch}
 
 <style>
 .stage{position:relative;background:#0c0b0a;color:#f1ece4;border-radius:18px;overflow:hidden;height:clamp(250px,46vh,440px);margin-top:8px}
-#cv{display:block;width:100%;height:100%}
+#cv{display:block;width:100%;height:100%;position:relative}
+#camv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.42}
+#camgrid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(2,1fr);pointer-events:none}
+#camgrid span{border:1px solid rgba(241,236,228,.12);transition:background .1s}
 .read{position:absolute;left:16px;top:12px;pointer-events:none}
 .read b{display:block;font-size:clamp(30px,8vw,48px);font-weight:800;line-height:1}
 .read span{font-size:14px;color:#a59d92}
-#rit{position:absolute;left:0;right:0;top:14px;text-align:center;font-weight:800;font-size:clamp(16px,4vw,22px);color:#f1ece4;pointer-events:none}
+#rit{position:absolute;left:0;right:0;bottom:40px;text-align:center;font-weight:800;font-size:clamp(16px,4vw,22px);color:#f1ece4;pointer-events:none}
 .note{position:absolute;right:16px;top:12px;text-align:right;pointer-events:none}
 .note b{display:block;font-size:clamp(24px,6vw,36px);font-weight:800;color:var(--acc);line-height:1}
 .note span{font-size:14px;color:#a59d92}
@@ -59,6 +62,8 @@ header p{margin:6px 0 0;color:var(--mut);max-width:62ch}
 </style>
 <section class="wrap">
   <div class="stage">
+    <video id="camv" playsinline muted hidden></video>
+    <div id="camgrid" hidden></div>
     <canvas id="cv"></canvas>
     <div class="read"><b id="val">—</b><span id="unit">pilih sumber data</span></div>
     <div class="note"><b id="nn">·</b><span id="nf">nada</span></div>
@@ -93,6 +98,8 @@ h2{font-size:22px;font-weight:800;margin:22px 0 10px}
   <div class="src">
     <label><input type="radio" name="src" id="s-live" value="live" checked><b>Mikrofon langsung</b><small>Menangkap suara saat ini juga. Pakai earphone supaya bunyi aplikasi tidak tertangkap balik. Bisa terblokir saat dibuka di dalam Claude.</small></label>
     <label><input type="radio" name="src" id="s-file" value="file"><b>Rekaman suara</b><small>Rekam lewat perekam suara hape atau pilih file audio (mp3, m4a, wav, ogg). Jalan di mana saja.</small></label>
+    <label><input type="radio" name="src" id="s-cam" value="cam"><b>Kamera langsung</b><small>Setiap gerakan kecil di depan kamera jadi bunyi. Bagian bawah gambar membangunkan kendang, bagian atas membangunkan gangsa dan ceng-ceng.</small></label>
+    <label><input type="radio" name="src" id="s-vid" value="vid"><b>Video rekaman</b><small>Rekam video atau pilih file video. Gerakan di dalamnya yang dimainkan.</small></label>
     <label><input type="radio" name="src" id="s-demo" value="demo"><b>Demo</b><small>Senandung buatan untuk mencoba bunyinya.</small></label>
   </div>
   <div id="filebox" hidden>
@@ -101,6 +108,16 @@ h2{font-size:22px;font-weight:800;margin:22px 0 10px}
       <label class="fbtn">Pilih file audio<input type="file" id="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac,.webm" hidden></label>
     </div>
     <span id="finfo" style="color:var(--mut);font-size:14px"></span>
+  </div>
+  <div id="cambox" hidden>
+    <div class="go" style="margin:0 0 6px"><button id="flip">🔄 Ganti kamera depan/belakang</button></div>
+  </div>
+  <div id="vidbox" hidden>
+    <div class="go" style="margin:0 0 6px">
+      <label class="fbtn">🎥 Rekam video<input type="file" id="vcap" accept="video/*" capture hidden></label>
+      <label class="fbtn">Pilih file video<input type="file" id="vfile" accept="video/*,.mp4,.mov,.webm" hidden></label>
+    </div>
+    <span id="vinfo" style="color:var(--mut);font-size:14px"></span>
   </div>
 </section>
 
@@ -216,6 +233,7 @@ h3{font-size:16px;margin:16px 0 0;color:var(--mut);font-weight:600}
       <li>Kebisingan yang rapat dan kaya bisa membuat banyak pemain berbunyi bersamaan.</li>
       <li><b>Tempo</b> dihitung dari jarak antar hentakan. <b>Sukat</b> berganti mengikuti keteraturannya: hentakan rapi menghasilkan 4/4 atau 3/4, agak goyah 5/8 atau 6/8, dan acak 7/8 atau 9/8.</li>
       <li><b>Suling Batak</b> mengikuti senandung atau siulanmu secara langsung.</li>
+      <li><b>Kamera:</b> gambar dibagi 8 zona. Gerak di bawah membangunkan kendang dan tagading, di tengah hasapi dan siter, di atas gangsa, ganrang, dan ceng-ceng. Makin tinggi posisi gerakan, makin tinggi nadanya. Hentakan gerak mengatur tempo dan sukat.</li>
     </ul></div>
     <div><h3>Suara jadi musik</h3><ul>
       <li><b>Tinggi nada suaramu</b> dibaca (Hz), lalu dibulatkan ke nada slendro atau pelog terdekat dan dimainkan gamelan.</li>
@@ -365,7 +383,7 @@ function noteFor(p){
   const i=Math.max(0,Math.min(n-1,Math.round(p*(n-1)))),o=Math.floor(i/sc.length),d=i%sc.length;
   const f=root()*Math.pow(2,(o*1200+sc[d])/1200),lb=LBL[$('scale').value];
   let name;if(lb)name=lb[d]+(o?'ʼ'.repeat(o):'');else{const m=Math.round(12*Math.log2(f/440))+69;name=NM[m%12]+(Math.floor(m/12)-1)}
-  return{f,name};
+  return{f,name,idx:i};
 }
 
 /* analisis suara */
@@ -500,9 +518,7 @@ function ensAnalyze(t,loud){
   const fl=Math.exp(lnS/cnt)/(lin/cnt);flatS+=(fl-flatS)*.05;
   if(loud&&sumF>16&&t-lastOn>.09){onsets.push(t);lastOn=t;lastAct=t;onsets=onsets.filter(x=>t-x<8)}
   if(loud)lastAct=Math.max(lastAct,drive.some(d=>d>.25)?t:lastAct);
-  if(on('tempoAuto')){const rec=onsets.filter(x=>t-x<6);if(rec.length>=4){const ioi=[];for(let i=1;i<rec.length;i++)ioi.push(rec[i]-rec[i-1]);ioi.sort((a,b)=>a-b);const base=+$('tempo').value,lo=base/1.45,hi=base*1.4;let b=60/ioi[ioi.length>>1];while(b<lo)b*=2;while(b>hi)b/=2;bpm+=(b-bpm)*.03}
-    else bpm+=(+$('tempo').value-bpm)*.01}
-  else bpm=+$('tempo').value;
+  tempoUpd(t);
 }
 function sulingTick(hz,voiced,db,thr){
   if(!sul)return;const t=ac.currentTime,go=voiced&&eon('suling')&&running;
@@ -519,8 +535,72 @@ function sulingTick(hz,voiced,db,thr){
   act('suling');
 }
 
+/* ===== Sumber kamera: gerakan → zona → pemain, tinggi gerak → nada ===== */
+const CAMSRC=new Set(['cam','vid']);
+let camStream=null,camFacing='user',camPrev=null,camZ=new Float32Array(8),camZS=new Float32Array(8),camM=0,camMS=0,camX=.5,camY=.5,camIdx=-1,camN=0;
+const camCv=document.createElement('canvas');camCv.width=64;camCv.height=48;const camCx=camCv.getContext('2d',{willReadFrequently:true});
+function camFrame(){
+  const v=$('camv');if(!v||v.readyState<2)return false;
+  try{camCx.drawImage(v,0,0,64,48)}catch(e){return false}
+  const d=camCx.getImageData(0,0,64,48).data,g=new Uint8Array(3072);for(let i=0,j=0;j<3072;i+=4,j++)g[j]=(d[i]*3+d[i+1]*6+d[i+2])/10;
+  if(!camPrev){camPrev=g;return false}
+  const thr=8+(100-+$('sens').value)*.22,z=new Float32Array(8),mirror=src==='cam'&&camFacing==='user';let sx=0,sy=0,sw=0;
+  for(let y=0;y<48;y++)for(let x=0;x<64;x++){const j=y*64+x,df=Math.abs(g[j]-camPrev[j]);if(df>thr){const w=df-thr,xx=mirror?63-x:x;z[(y<24?4:0)+(xx>>4)]+=w;sx+=xx*w;sy+=y*w;sw+=w}}
+  camPrev=g;for(let k=0;k<8;k++)z[k]=Math.min(1,z[k]/(384*18));camZ=z;
+  camM=z.reduce((a,b)=>a+b,0)/8;if(sw>0){camX+=((sx/sw)/63-camX)*.3;camY+=((1-(sy/sw)/47)-camY)*.3}
+  return true;
+}
+function camAnalyze(){
+  if(!camFrame()){$('unit').textContent='menunggu gambar kamera…';return}
+  const t=ac.currentTime,M=camM,gate=.004*(1.6-+$('sens').value/100),loud=M>gate,jump=(M-camMS)/Math.max(camMS,.003);camMS+=(M-camMS)*.2;
+  let sumF=0;for(let k=0;k<8;k++){const e=camZ[k],f=Math.max(0,e-camZS[k]);camZS[k]+=(e-camZS[k])*.35;flux[k]=f*40;sumF+=f;
+    drive[k]=loud?Math.max(drive[k]*.93,Math.min(1,f*14)*.9+Math.min(1,e*6)*.3):drive[k]*.9}
+  const act8=camZ.filter(e=>e>.01).length;flatS+=(act8/8*.6-flatS)*.05;
+  if(loud&&jump>.9&&M>gate*1.5&&t-lastOn>.09){onsets.push(t);lastOn=t;lastAct=t;onsets=onsets.filter(x=>t-x<8)}
+  if(loud&&drive.some(d=>d>.25))lastAct=t;
+  tempoUpd(t);
+  en+=(Math.max(0,Math.min(1,M*12))-en)*.1;pos+=(camX-pos)*.1;
+  const n=noteFor(camY),voiced=loud&&M>gate*2,db=-60+Math.min(40,M*400),thr=-60;
+  sulingTick(n.f,voiced,db,thr);
+  const now=performance.now(),gap=+$('gap').value;let hit=null;
+  if(running&&loud&&now-lastNote>gap&&(n.idx!==camIdx||jump>.9||now-lastNote>gap*3)){
+    const v2=Math.max(.3,Math.min(1,M*30+.3));melQ={f:n.f,v:v2,p:(camX-.5)*1.2};curIdx=n.idx;camIdx=n.idx;hit=n;lastNote=now;count++;lastAct=t;
+    if(jump>3&&eon('mangkuk')&&now-lastBowl>8000){bowl(root()/2*(camY>.5?1.5:1),.9,(camX-.5));lastBowl=now}
+    if(jump>3&&Math.random()<.5)bird();
+    $('nn').textContent=n.name;$('nf').textContent=Math.round(n.f)+' Hz'}
+  if(running){droneF.frequency.setTargetAtTime(160+pos*900,t,.4);nat.windF.frequency.setTargetAtTime(280+pos*900,t,.3);nat.angin.gain.setTargetAtTime(.35+en*.9,t,.4)}
+  $('val').textContent='gerak '+Math.round(Math.min(1,M*12)*100)+'%';
+  $('unit').textContent=(loud?'zona aktif '+act8+'/8':'diam')+' · kamera';
+  pts.push({v:Math.min(1,camMS*12)*100,h:hit?camY:null});if(pts.length>700)pts.shift();
+}
+function showCam(on,mirror){const v=$('camv');v.hidden=!on;v.style.transform=mirror?'scaleX(-1)':'none';$('camgrid').hidden=!on}
+function startCam(){
+  msg('Meminta izin kamera…');let dead=false;camPrev=null;
+  if(!navigator.mediaDevices?.getUserMedia){msg('Kamera tidak bisa diakses di jendela ini. Pakai "Video rekaman", atau buka Gelombang dari alamat web atau APK.');return()=>{}}
+  navigator.mediaDevices.getUserMedia({video:{facingMode:camFacing,width:{ideal:320},height:{ideal:240}},audio:false}).then(s=>{
+    if(dead){s.getTracks().forEach(t=>t.stop());return}
+    camStream=s;const v=$('camv');v.srcObject=s;v.muted=true;v.play().catch(()=>{});showCam(true,camFacing==='user');
+    msg('Kamera aktif. Gerakkan tangan, benda, atau badanmu di depan kamera.')
+  }).catch(()=>msg('Kamera tidak bisa diakses di jendela ini (biasanya diblokir di dalam aplikasi Claude). Pakai "Video rekaman", atau buka Gelombang dari alamat web atau APK.'));
+  return()=>{dead=true;camStream&&camStream.getTracks().forEach(t=>t.stop());camStream=null;const v=$('camv');v.srcObject=null;showCam(false)};
+}
+let vidURL=null;
+function startVid(){
+  if(!vidURL){msg('Rekam atau pilih video dulu.');return()=>{}}
+  msg('');camPrev=null;const v=$('camv');v.srcObject=null;v.src=vidURL;v.muted=true;v.loop=on('loop');v.playbackRate=+$('spd').value;v.play().catch(()=>{});showCam(true,false);
+  v.onended=()=>{if(!on('loop')&&running)toggle()};
+  return()=>{v.pause();v.removeAttribute('src');v.load();showCam(false)};
+}
+function loadVid(f){if(!f)return;if(vidURL)URL.revokeObjectURL(vidURL);vidURL=URL.createObjectURL(f);$('vinfo').textContent=f.name;if(running&&src==='vid'){stopSrc&&stopSrc();stopSrc=startVid()}}
+
+function tempoUpd(t){
+  if(on('tempoAuto')){const rec=onsets.filter(x=>t-x<6);if(rec.length>=4){const ioi=[];for(let i=1;i<rec.length;i++)ioi.push(rec[i]-rec[i-1]);ioi.sort((a,b)=>a-b);const base=+$('tempo').value,lo=base/1.45,hi=base*1.4;let b=60/ioi[ioi.length>>1];while(b<lo)b*=2;while(b>hi)b/=2;bpm+=(b-bpm)*.03}
+    else bpm+=(+$('tempo').value-bpm)*.01}
+  else bpm=+$('tempo').value;
+}
 function analyze(){
   if(!an)return;
+  if(CAMSRC.has(src))return camAnalyze();
   an.getFloatTimeDomainData(tbuf);an.getFloatFrequencyData(fbuf);
   let s2=0;for(let i=0;i<tbuf.length;i++)s2+=tbuf[i]*tbuf[i];
   const db=10*Math.log10(s2/tbuf.length+1e-12);
@@ -595,7 +675,7 @@ async function loadAudio(f){
 }
 
 let anT=null;
-function begin(){pts=[];count=0;lastIdx=-1;floorDb=-60;nextT=0;step=0;bar=0;drive.fill(0);onsets=[];bpm=+$('tempo').value;setMeter($('sukat').value==='auto'?'4/4':$('sukat').value);stopSrc=(src==='live'?startLive:src==='file'?startFile:startDemo)();startNature();if(!tickNode&&!fallbackT)fallbackT=setInterval(clockTick,33)}
+function begin(){pts=[];count=0;lastIdx=-1;floorDb=-60;nextT=0;step=0;bar=0;drive.fill(0);onsets=[];bpm=+$('tempo').value;setMeter($('sukat').value==='auto'?'4/4':$('sukat').value);stopSrc=SRCF[src]();startNature();if(!tickNode&&!fallbackT)fallbackT=setInterval(clockTick,33)}
 function toggle(){
   if(!ac)initAudio();
   if(ac.state==='suspended')ac.resume();
@@ -628,7 +708,11 @@ if(NATIVE){$('awake').checked=false;
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});
   $('bat').onclick=()=>GP.requestBattery().catch(()=>{})}
 $('night').onclick=()=>{$('night').hidden=true;if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})};
-document.querySelectorAll('input[name=src]').forEach(r=>r.onchange=()=>{src=r.value;$('filebox').hidden=src!=='file';if(running){stopSrc&&stopSrc();stopSrc=(src==='live'?startLive:src==='file'?startFile:startDemo)()}else msg('')});
+const SRCF={live:startLive,file:startFile,demo:startDemo,cam:startCam,vid:startVid};
+document.querySelectorAll('input[name=src]').forEach(r=>r.onchange=()=>{src=r.value;$('filebox').hidden=src!=='file';$('cambox').hidden=src!=='cam';$('vidbox').hidden=src!=='vid';if(running){stopSrc&&stopSrc();stopSrc=SRCF[src]();if(GP)GP.start({mic:src==='live'}).catch(()=>{})}else msg('')});
+$('vfile').onchange=e=>loadVid(e.target.files[0]);$('vcap').onchange=e=>loadVid(e.target.files[0]);
+$('flip').onclick=()=>{camFacing=camFacing==='user'?'environment':'user';if(running&&src==='cam'){stopSrc&&stopSrc();stopSrc=startCam()}};
+$('camgrid').innerHTML=[4,5,6,7,0,1,2,3].map(k=>'<span data-z="'+k+'"></span>').join('');
 $('file').onchange=e=>loadAudio(e.target.files[0]);$('cap').onchange=e=>loadAudio(e.target.files[0]);
 
 const bind=(id,lab,fmt)=>{const e=$(id);const u=()=>{$(lab).textContent=fmt(e.value);applyAll()};e.addEventListener('input',u);u()};
@@ -691,6 +775,7 @@ function draw(){
     const g=METERS[meter],n=nSteps,dw=Math.min(16,(w-40)/n),x0=(w-dw*n)/2,y=h-26;let c=0;const starts=new Set();for(const q of g){starts.add(c);c+=q}
     for(let i=0;i<n;i++){const big=starts.has(i);cx.fillStyle=i===ritDot?'#e0392b':big?'rgba(241,236,228,.7)':'rgba(241,236,228,.22)';cx.beginPath();cx.arc(x0+dw*i+dw/2,y,big?4.5:2.6,0,7);cx.fill()}
     const pn=performance.now();for(const k of CHK){const el=$('l-'+k);if(el)el.classList.toggle('lit',CONT.has(k)?eon(k):pn-(lamp[k]||0)<160)}}
+  if(running&&CAMSRC.has(src)&&!$('camgrid').hidden)for(const el of $('camgrid').children){const z=camZ[+el.dataset.z]||0;el.style.background='rgba(224,57,43,'+Math.min(.55,z*8).toFixed(3)+')'}
   if(pts.length>1){
     let mn=Infinity,mx=-Infinity;for(const p of pts){if(p.v<mn)mn=p.v;if(p.v>mx)mx=p.v}
     const pad=(mx-mn)*.15||1;mn-=pad;mx+=pad;
